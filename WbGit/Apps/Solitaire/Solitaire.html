@@ -1,0 +1,834 @@
+<!DOCTYPE HTML>
+<html style="background-color:#FFFFFF;">
+<head>
+<meta http-equiv="Content-Type" content="text/html;charset=US-ASCII">
+<title>The Temple Operating System</title>
+<meta name="keywords" content="Operating System,64-Bit,64 Bit,Temple,OS,TempleOS,Free,Open Source,Public Domain,x86_64">
+<meta name="generator" content="TinkerOS V5.25">
+<style type="text/css">
+.cB0{color:#000000;background-color:#55ffff;}
+.cB1{color:#0000aa;background-color:#55ffff;}
+.cB3{color:#00aaaa;background-color:#55ffff;}
+.cB5{color:#aa00aa;background-color:#55ffff;}
+.cB6{color:#aa5500;background-color:#55ffff;}
+.cB7{color:#aaaaaa;background-color:#55ffff;}
+.cB9{color:#5555ff;background-color:#55ffff;}
+.cF0{color:#000000;background-color:#ffffff;}
+.cF1{color:#0000aa;background-color:#ffffff;}
+.cF2{color:#00aa00;background-color:#ffffff;}
+.cF3{color:#00aaaa;background-color:#ffffff;}
+.cF4{color:#aa0000;background-color:#ffffff;}
+.cF5{color:#aa00aa;background-color:#ffffff;}
+.cF6{color:#aa5500;background-color:#ffffff;}
+.cF7{color:#aaaaaa;background-color:#ffffff;}
+.cF8{color:#555555;background-color:#ffffff;}
+.cF9{color:#5555ff;background-color:#ffffff;}
+.cFA{color:#55ff55;background-color:#ffffff;}
+.cFB{color:#55ffff;background-color:#ffffff;}
+.cFC{color:#ff5555;background-color:#ffffff;}
+.cFD{color:#ff55ff;background-color:#ffffff;}
+.cFE{color:#ffff55;background-color:#ffffff;}
+.cFF{color:#ffffff;background-color:#ffffff;}
+</style>
+</head>
+<body style="background-color:#55FFFF; border-style:solid;
+	  border-width:8px; border-color:#0000AA;
+	  margin-left:auto; margin-right:auto; width:800px; ">
+<pre style="font-family:courier;font-size:10pt;font-variant-ligatures: none;">
+<div style="margin-left:auto; margin-right:auto; width: 640px;">
+<a name="l1"></a><span class=cB0>
+<a name="l2"></a>#</span><span class=cB1>include</span><span class=cB0> </span><span class=cB6>&quot;::/Demo/Games/Cards/Cards&quot;</span><span class=cB0>
+<a name="l3"></a>
+<a name="l4"></a>
+<a name="l5"></a>#</span><span class=cB1>define</span><span class=cB0> SOL_CARD_W       56
+<a name="l6"></a>#</span><span class=cB1>define</span><span class=cB0> SOL_CARD_H       78
+<a name="l7"></a>#</span><span class=cB1>define</span><span class=cB0> SOL_TAB_X0       10
+<a name="l8"></a>#</span><span class=cB1>define</span><span class=cB0> SOL_TAB_STEP     90
+<a name="l9"></a>#</span><span class=cB1>define</span><span class=cB0> SOL_STOCK_X      SOL_TAB_X0
+<a name="l10"></a>#</span><span class=cB1>define</span><span class=cB0> SOL_STOCK_Y      10
+<a name="l11"></a>#</span><span class=cB1>define</span><span class=cB0> SOL_WASTE_X      (SOL_TAB_X0 + SOL_TAB_STEP)
+<a name="l12"></a>#</span><span class=cB1>define</span><span class=cB0> SOL_WASTE_Y      10
+<a name="l13"></a>#</span><span class=cB1>define</span><span class=cB0> SOL_FOUND_Y      10
+<a name="l14"></a>#</span><span class=cB1>define</span><span class=cB0> SOL_FOUND_X0     (SOL_TAB_X0 + 3 * SOL_TAB_STEP)
+<a name="l15"></a>#</span><span class=cB1>define</span><span class=cB0> SOL_FOUND_STEP   SOL_TAB_STEP
+<a name="l16"></a>#</span><span class=cB1>define</span><span class=cB0> SOL_TAB_Y       104
+<a name="l17"></a>#</span><span class=cB1>define</span><span class=cB0> SOL_FD_VSTEP      8
+<a name="l18"></a>#</span><span class=cB1>define</span><span class=cB0> SOL_FU_VSTEP     18
+<a name="l19"></a>
+<a name="l20"></a>#</span><span class=cB1>define</span><span class=cB0> SOL_PID_NONE    -1
+<a name="l21"></a>#</span><span class=cB1>define</span><span class=cB0> SOL_PID_STOCK  100
+<a name="l22"></a>#</span><span class=cB1>define</span><span class=cB0> SOL_PID_WASTE  101
+<a name="l23"></a>#</span><span class=cB1>define</span><span class=cB0> SOL_PID_FOUND0 200
+<a name="l24"></a>#</span><span class=cB1>define</span><span class=cB0> SOL_PID_TAB0   300
+<a name="l25"></a>
+<a name="l26"></a>#</span><span class=cB1>define</span><span class=cB0> SOL_MAX_FLY     24
+<a name="l27"></a>#</span><span class=cB1>define</span><span class=cB0> SOL_SUBSTEPS     2
+<a name="l28"></a>#</span><span class=cB1>define</span><span class=cB0> SOL_GRAV        0.55
+<a name="l29"></a>#</span><span class=cB1>define</span><span class=cB0> SOL_BOUNCE      0.80
+<a name="l30"></a>
+<a name="l31"></a>
+<a name="l32"></a></span><span class=cB1>class</span><span class=cB0> CSolPile
+<a name="l33"></a>{
+<a name="l34"></a>  CCard cards[52];
+<a name="l35"></a>  </span><span class=cB9>I64</span><span class=cB0> n;
+<a name="l36"></a>  </span><span class=cB9>I64</span><span class=cB0> n_up;
+<a name="l37"></a>};
+<a name="l38"></a>
+<a name="l39"></a></span><span class=cB1>class</span><span class=cB0> CSolFly
+<a name="l40"></a>{
+<a name="l41"></a>  CCard card;
+<a name="l42"></a>  </span><span class=cB1>F64</span><span class=cB0> x, y;
+<a name="l43"></a>  </span><span class=cB1>F64</span><span class=cB0> vx, vy;
+<a name="l44"></a>  </span><span class=cB1>Bool</span><span class=cB0> active;
+<a name="l45"></a>};
+<a name="l46"></a>
+<a name="l47"></a>CSolPile g_sol_stock;
+<a name="l48"></a>CSolPile g_sol_waste;
+<a name="l49"></a>CSolPile g_sol_found[4];
+<a name="l50"></a>CSolPile g_sol_tab[7];
+<a name="l51"></a>
+<a name="l52"></a></span><span class=cB1>Bool</span><span class=cB0> g_sol_won;
+<a name="l53"></a></span><span class=cB1>Bool</span><span class=cB0> g_sol_autocomplete;
+<a name="l54"></a></span><span class=cB9>I64</span><span class=cB0> g_sol_moves;
+<a name="l55"></a>
+<a name="l56"></a></span><span class=cB1>Bool</span><span class=cB0> g_sol_drag;
+<a name="l57"></a></span><span class=cB9>I64</span><span class=cB0> g_sol_drag_pid;
+<a name="l58"></a></span><span class=cB9>I64</span><span class=cB0> g_sol_drag_idx;
+<a name="l59"></a></span><span class=cB9>I64</span><span class=cB0> g_sol_drag_n;
+<a name="l60"></a>CCard g_sol_drag_cards[52];
+<a name="l61"></a></span><span class=cB9>I64</span><span class=cB0> g_sol_grab_dx;
+<a name="l62"></a></span><span class=cB9>I64</span><span class=cB0> g_sol_grab_dy;
+<a name="l63"></a></span><span class=cB9>I64</span><span class=cB0> g_sol_mx, g_sol_my;
+<a name="l64"></a>
+<a name="l65"></a></span><span class=cB1>Bool</span><span class=cB0> g_sol_anim;
+<a name="l66"></a></span><span class=cB9>CDC</span><span class=cB0> *g_sol_canvas;
+<a name="l67"></a></span><span class=cB9>I64</span><span class=cB0> g_sol_anim_found;
+<a name="l68"></a></span><span class=cB9>I64</span><span class=cB0> g_sol_anim_timer;
+<a name="l69"></a>CSolFly g_sol_fly[SOL_MAX_FLY];
+<a name="l70"></a>
+<a name="l71"></a>
+<a name="l72"></a></span><span class=cB1>U0</span><span class=cB0> SolPileClear(CSolPile *p)
+<a name="l73"></a>{
+<a name="l74"></a>  p-&gt;n = 0;
+<a name="l75"></a>  p-&gt;n_up = 0;
+<a name="l76"></a>}
+<a name="l77"></a>
+<a name="l78"></a>CCard *SolPileTop(CSolPile *p)
+<a name="l79"></a>{
+<a name="l80"></a>  </span><span class=cB1>if</span><span class=cB0> (p-&gt;n == 0) </span><span class=cB1>return</span><span class=cB0> <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l21"></span><span class=cB3>NULL</a></span><span class=cB0>;
+<a name="l81"></a>  </span><span class=cB1>return</span><span class=cB0> &amp;p-&gt;cards[p-&gt;n - 1];
+<a name="l82"></a>}
+<a name="l83"></a>
+<a name="l84"></a></span><span class=cB1>U0</span><span class=cB0> SolPilePush(CSolPile *p, CCard *c, </span><span class=cB1>Bool</span><span class=cB0> face_up)
+<a name="l85"></a>{
+<a name="l86"></a>  <a href="http://tinkeros.github.io/WbGit/Kernel/KMisc.html#l134"></span><span class=cB5>ClassCpy</a></span><span class=cB0>(&amp;p-&gt;cards[p-&gt;n], c);
+<a name="l87"></a>  p-&gt;n++;
+<a name="l88"></a>  </span><span class=cB1>if</span><span class=cB0> (face_up) p-&gt;n_up++;
+<a name="l89"></a>}
+<a name="l90"></a>
+<a name="l91"></a></span><span class=cB1>U0</span><span class=cB0> SolPilePop(CSolPile *p, CCard *out)
+<a name="l92"></a>{
+<a name="l93"></a>  <a href="http://tinkeros.github.io/WbGit/Kernel/KMisc.html#l134"></span><span class=cB5>ClassCpy</a></span><span class=cB0>(out, &amp;p-&gt;cards[p-&gt;n - 1]);
+<a name="l94"></a>  p-&gt;n--;
+<a name="l95"></a>}
+<a name="l96"></a>
+<a name="l97"></a></span><span class=cB1>U0</span><span class=cB0> SolTabFlip(CSolPile *p)
+<a name="l98"></a>{
+<a name="l99"></a>  </span><span class=cB1>if</span><span class=cB0> (p-&gt;n &gt; 0 &amp;&amp; p-&gt;n_up == 0)
+<a name="l100"></a>    p-&gt;n_up = 1;
+<a name="l101"></a>}
+<a name="l102"></a>
+<a name="l103"></a>CSolPile *SolPileFromPid(</span><span class=cB9>I64</span><span class=cB0> pid)
+<a name="l104"></a>{
+<a name="l105"></a>  </span><span class=cB1>if</span><span class=cB0> (pid == SOL_PID_WASTE) </span><span class=cB1>return</span><span class=cB0> &amp;g_sol_waste;
+<a name="l106"></a>  </span><span class=cB1>if</span><span class=cB0> (pid &gt;= SOL_PID_FOUND0
+<a name="l107"></a>      &amp;&amp; pid &lt;= SOL_PID_FOUND0 + 3) </span><span class=cB1>return</span><span class=cB0> &amp;g_sol_found[pid - SOL_PID_FOUND0];
+<a name="l108"></a>  </span><span class=cB1>if</span><span class=cB0> (pid &gt;= SOL_PID_TAB0
+<a name="l109"></a>      &amp;&amp; pid &lt;= SOL_PID_TAB0 + 6) </span><span class=cB1>return</span><span class=cB0> &amp;g_sol_tab[pid - SOL_PID_TAB0];
+<a name="l110"></a>  </span><span class=cB1>return</span><span class=cB0> <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l21"></span><span class=cB3>NULL</a></span><span class=cB0>;
+<a name="l111"></a>}
+<a name="l112"></a>
+<a name="l113"></a>
+<a name="l114"></a></span><span class=cB1>U0</span><span class=cB0> SolResetAnim()
+<a name="l115"></a>{
+<a name="l116"></a>  </span><span class=cB1>if</span><span class=cB0> (g_sol_canvas)
+<a name="l117"></a>  </span><span class=cB7>{</span><span class=cB0>
+<a name="l118"></a>    g_sol_won = <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l23"></span><span class=cB3>FALSE</a></span><span class=cB0>;
+<a name="l119"></a>    g_sol_anim = <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l23"></span><span class=cB3>FALSE</a></span><span class=cB0>;
+<a name="l120"></a>    <a href="http://tinkeros.github.io/WbGit/Adam/WinMgr.html#l36"></span><span class=cB5>Refresh</a></span><span class=cB0>;
+<a name="l121"></a>    <a href="http://tinkeros.github.io/WbGit/Adam/Gr/GrDC.html#l223"></span><span class=cB5>DCDel</a></span><span class=cB0>(g_sol_canvas);
+<a name="l122"></a>    g_sol_canvas = <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l21"></span><span class=cB3>NULL</a></span><span class=cB0>;
+<a name="l123"></a>  </span><span class=cB7>}</span><span class=cB0>
+<a name="l124"></a>  g_sol_won = <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l23"></span><span class=cB3>FALSE</a></span><span class=cB0>;
+<a name="l125"></a>  g_sol_anim = <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l23"></span><span class=cB3>FALSE</a></span><span class=cB0>;
+<a name="l126"></a>}
+<a name="l127"></a>
+<a name="l128"></a></span><span class=cB1>U0</span><span class=cB0> SolNewGame()
+<a name="l129"></a>{
+<a name="l130"></a>  CDeck deck;
+<a name="l131"></a>  </span><span class=cB9>I64</span><span class=cB0> i, col, row;
+<a name="l132"></a>  CCard c;
+<a name="l133"></a>
+<a name="l134"></a>  SolResetAnim;
+<a name="l135"></a>
+<a name="l136"></a>  SolPileClear(&amp;g_sol_stock);
+<a name="l137"></a>  SolPileClear(&amp;g_sol_waste);
+<a name="l138"></a>  </span><span class=cB1>for</span><span class=cB0> (i = 0; i &lt; 4; i++) SolPileClear(&amp;g_sol_found[i]);
+<a name="l139"></a>  </span><span class=cB1>for</span><span class=cB0> (i = 0; i &lt; 7; i++) SolPileClear(&amp;g_sol_tab[i]);
+<a name="l140"></a>
+<a name="l141"></a>  DeckInit(&amp;deck, 1);
+<a name="l142"></a>  DeckShuffle(&amp;deck);
+<a name="l143"></a>
+<a name="l144"></a>  </span><span class=cB1>for</span><span class=cB0> (col = 0; col &lt; 7; col++)
+<a name="l145"></a>    </span><span class=cB1>for</span><span class=cB0> (row = 0; row &lt;= col; row++)
+<a name="l146"></a>    </span><span class=cB7>{</span><span class=cB0>
+<a name="l147"></a>      DeckDeal(&amp;deck, &amp;c);
+<a name="l148"></a>      SolPilePush(&amp;g_sol_tab[col], &amp;c, row == col);
+<a name="l149"></a>    </span><span class=cB7>}</span><span class=cB0>
+<a name="l150"></a>
+<a name="l151"></a>  </span><span class=cB1>while</span><span class=cB0> (DeckDeal</span><span class=cB7>(</span><span class=cB0>&amp;deck, &amp;c</span><span class=cB7>)</span><span class=cB0>)
+<a name="l152"></a>    SolPilePush(&amp;g_sol_stock, &amp;c, <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l23"></span><span class=cB3>FALSE</a></span><span class=cB0>);
+<a name="l153"></a>
+<a name="l154"></a>  g_sol_drag = <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l23"></span><span class=cB3>FALSE</a></span><span class=cB0>;
+<a name="l155"></a>  g_sol_won = <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l23"></span><span class=cB3>FALSE</a></span><span class=cB0>;
+<a name="l156"></a>  g_sol_autocomplete = <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l23"></span><span class=cB3>FALSE</a></span><span class=cB0>;
+<a name="l157"></a>  g_sol_moves = 0;
+<a name="l158"></a>  g_sol_mx = <a href="http://tinkeros.github.io/WbGit/Kernel/KCfg.html#l4"></span><span class=cB3>GR_WIDTH</a></span><span class=cB0> / 2;
+<a name="l159"></a>  g_sol_my = <a href="http://tinkeros.github.io/WbGit/Kernel/KCfg.html#l5"></span><span class=cB3>GR_HEIGHT</a></span><span class=cB0> / 2;
+<a name="l160"></a>}
+<a name="l161"></a>
+<a name="l162"></a>
+<a name="l163"></a></span><span class=cB1>Bool</span><span class=cB0> SolIsRed(CCard *c)
+<a name="l164"></a>{
+<a name="l165"></a>  </span><span class=cB1>return</span><span class=cB0> c-&gt;suit == SUIT_HEARTS || c-&gt;suit == SUIT_DIAMONDS;
+<a name="l166"></a>}
+<a name="l167"></a>
+<a name="l168"></a></span><span class=cB1>Bool</span><span class=cB0> SolCanGoOnFound(CCard *c, CSolPile *f)
+<a name="l169"></a>{
+<a name="l170"></a>  CCard *top;
+<a name="l171"></a>  </span><span class=cB1>if</span><span class=cB0> (f-&gt;n == 0) </span><span class=cB1>return</span><span class=cB0> c-&gt;rank == RANK_ACE;
+<a name="l172"></a>  top = SolPileTop(f);
+<a name="l173"></a>  </span><span class=cB1>return</span><span class=cB0> top-&gt;suit == c-&gt;suit &amp;&amp; c-&gt;rank == top-&gt;rank + 1;
+<a name="l174"></a>}
+<a name="l175"></a>
+<a name="l176"></a></span><span class=cB1>Bool</span><span class=cB0> SolCanGoOnTab(CCard *c, CSolPile *t)
+<a name="l177"></a>{
+<a name="l178"></a>  CCard *top;
+<a name="l179"></a>  </span><span class=cB1>if</span><span class=cB0> (t-&gt;n == 0) </span><span class=cB1>return</span><span class=cB0> c-&gt;rank == RANK_KING;
+<a name="l180"></a>  </span><span class=cB1>if</span><span class=cB0> (t-&gt;n_up == 0) </span><span class=cB1>return</span><span class=cB0> <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l23"></span><span class=cB3>FALSE</a></span><span class=cB0>;
+<a name="l181"></a>  top = SolPileTop(t);
+<a name="l182"></a>  </span><span class=cB1>if</span><span class=cB0> (SolIsRed</span><span class=cB7>(</span><span class=cB0>c</span><span class=cB7>)</span><span class=cB0> == SolIsRed</span><span class=cB7>(</span><span class=cB0>top</span><span class=cB7>)</span><span class=cB0>) </span><span class=cB1>return</span><span class=cB0> <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l23"></span><span class=cB3>FALSE</a></span><span class=cB0>;
+<a name="l183"></a>  </span><span class=cB1>return</span><span class=cB0> c-&gt;rank == top-&gt;rank - 1;
+<a name="l184"></a>}
+<a name="l185"></a>
+<a name="l186"></a></span><span class=cB1>Bool</span><span class=cB0> SolIsValidRun(CSolPile *p, </span><span class=cB9>I64</span><span class=cB0> idx)
+<a name="l187"></a>{
+<a name="l188"></a>  </span><span class=cB9>I64</span><span class=cB0> i;
+<a name="l189"></a>  </span><span class=cB1>for</span><span class=cB0> (i = idx; i &lt; p-&gt;n - 1; i++)
+<a name="l190"></a>  </span><span class=cB7>{</span><span class=cB0>
+<a name="l191"></a>    </span><span class=cB1>if</span><span class=cB0> (SolIsRed</span><span class=cB7>(</span><span class=cB0>&amp;p-&gt;cards[i]</span><span class=cB7>)</span><span class=cB0> == SolIsRed</span><span class=cB7>(</span><span class=cB0>&amp;p-&gt;cards[i + 1]</span><span class=cB7>)</span><span class=cB0>) </span><span class=cB1>return</span><span class=cB0> <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l23"></span><span class=cB3>FALSE</a></span><span class=cB0>;
+<a name="l192"></a>    </span><span class=cB1>if</span><span class=cB0> (p-&gt;cards[i].rank != p-&gt;cards[i + 1].rank + 1) </span><span class=cB1>return</span><span class=cB0> <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l23"></span><span class=cB3>FALSE</a></span><span class=cB0>;
+<a name="l193"></a>  </span><span class=cB7>}</span><span class=cB0>
+<a name="l194"></a>  </span><span class=cB1>return</span><span class=cB0> <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l22"></span><span class=cB3>TRUE</a></span><span class=cB0>;
+<a name="l195"></a>}
+<a name="l196"></a>
+<a name="l197"></a></span><span class=cB1>Bool</span><span class=cB0> SolCheckWin()
+<a name="l198"></a>{
+<a name="l199"></a>  </span><span class=cB9>I64</span><span class=cB0> i;
+<a name="l200"></a>  </span><span class=cB1>for</span><span class=cB0> (i = 0; i &lt; 4; i++)
+<a name="l201"></a>    </span><span class=cB1>if</span><span class=cB0> (g_sol_found[i].n != 13) </span><span class=cB1>return</span><span class=cB0> <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l23"></span><span class=cB3>FALSE</a></span><span class=cB0>;
+<a name="l202"></a>  </span><span class=cB1>return</span><span class=cB0> <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l22"></span><span class=cB3>TRUE</a></span><span class=cB0>;
+<a name="l203"></a>}
+<a name="l204"></a>
+<a name="l205"></a></span><span class=cB1>U0</span><span class=cB0> SolMoveRun(CSolPile *src, </span><span class=cB9>I64</span><span class=cB0> idx, </span><span class=cB9>I64</span><span class=cB0> n, CSolPile *dst)
+<a name="l206"></a>{
+<a name="l207"></a>  </span><span class=cB9>I64</span><span class=cB0> i;
+<a name="l208"></a>  CCard tmp[52];
+<a name="l209"></a>  </span><span class=cB1>for</span><span class=cB0> (i = 0; i &lt; n; i++)
+<a name="l210"></a>    <a href="http://tinkeros.github.io/WbGit/Kernel/KMisc.html#l134"></span><span class=cB5>ClassCpy</a></span><span class=cB0>(&amp;tmp[i], &amp;src-&gt;cards[idx + i]);
+<a name="l211"></a>  src-&gt;n -= n;
+<a name="l212"></a>  src-&gt;n_up -= n;
+<a name="l213"></a>  </span><span class=cB1>if</span><span class=cB0> (src-&gt;n_up &lt; 0) src-&gt;n_up = 0;
+<a name="l214"></a>  SolTabFlip(src);
+<a name="l215"></a>  </span><span class=cB1>for</span><span class=cB0> (i = 0; i &lt; n; i++)
+<a name="l216"></a>    SolPilePush(dst, &amp;tmp[i], <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l22"></span><span class=cB3>TRUE</a></span><span class=cB0>);
+<a name="l217"></a>}
+<a name="l218"></a>
+<a name="l219"></a></span><span class=cB1>Bool</span><span class=cB0> SolTryAutoFound(CSolPile *from)
+<a name="l220"></a>{
+<a name="l221"></a>  </span><span class=cB9>I64</span><span class=cB0> fi;
+<a name="l222"></a>  </span><span class=cB1>if</span><span class=cB0> (from-&gt;n == 0 || from-&gt;n_up == 0) </span><span class=cB1>return</span><span class=cB0> <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l23"></span><span class=cB3>FALSE</a></span><span class=cB0>;
+<a name="l223"></a>  </span><span class=cB1>for</span><span class=cB0> (fi = 0; fi &lt; 4; fi++)
+<a name="l224"></a>    </span><span class=cB1>if</span><span class=cB0> (SolCanGoOnFound</span><span class=cB7>(</span><span class=cB0>SolPileTop(from), &amp;g_sol_found[fi]</span><span class=cB7>)</span><span class=cB0>)
+<a name="l225"></a>    </span><span class=cB7>{</span><span class=cB0>
+<a name="l226"></a>      SolMoveRun(from, from-&gt;n - 1, 1, &amp;g_sol_found[fi]);
+<a name="l227"></a>      g_sol_moves++;
+<a name="l228"></a>      </span><span class=cB1>return</span><span class=cB0> <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l22"></span><span class=cB3>TRUE</a></span><span class=cB0>;
+<a name="l229"></a>    </span><span class=cB7>}</span><span class=cB0>
+<a name="l230"></a>  </span><span class=cB1>return</span><span class=cB0> <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l23"></span><span class=cB3>FALSE</a></span><span class=cB0>;
+<a name="l231"></a>}
+<a name="l232"></a>
+<a name="l233"></a></span><span class=cB1>Bool</span><span class=cB0> SolCanAutoComplete()
+<a name="l234"></a>{
+<a name="l235"></a>  </span><span class=cB9>I64</span><span class=cB0> i;
+<a name="l236"></a>  </span><span class=cB1>if</span><span class=cB0> (g_sol_stock.n &gt; 0) </span><span class=cB1>return</span><span class=cB0> <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l23"></span><span class=cB3>FALSE</a></span><span class=cB0>;
+<a name="l237"></a>  </span><span class=cB1>for</span><span class=cB0> (i = 0; i &lt; 7; i++)
+<a name="l238"></a>    </span><span class=cB1>if</span><span class=cB0> (g_sol_tab[i].n_up &lt; g_sol_tab[i].n) </span><span class=cB1>return</span><span class=cB0> <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l23"></span><span class=cB3>FALSE</a></span><span class=cB0>;
+<a name="l239"></a>  </span><span class=cB1>return</span><span class=cB0> <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l22"></span><span class=cB3>TRUE</a></span><span class=cB0>;
+<a name="l240"></a>}
+<a name="l241"></a>
+<a name="l242"></a></span><span class=cB1>Bool</span><span class=cB0> SolAutoCompleteStep()
+<a name="l243"></a>{
+<a name="l244"></a>  </span><span class=cB9>I64</span><span class=cB0> i;
+<a name="l245"></a>  </span><span class=cB1>if</span><span class=cB0> (SolTryAutoFound</span><span class=cB7>(</span><span class=cB0>&amp;g_sol_waste</span><span class=cB7>)</span><span class=cB0>) </span><span class=cB1>return</span><span class=cB0> <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l22"></span><span class=cB3>TRUE</a></span><span class=cB0>;
+<a name="l246"></a>  </span><span class=cB1>for</span><span class=cB0> (i = 0; i &lt; 7; i++)
+<a name="l247"></a>    </span><span class=cB1>if</span><span class=cB0> (SolTryAutoFound</span><span class=cB7>(</span><span class=cB0>&amp;g_sol_tab[i]</span><span class=cB7>)</span><span class=cB0>) </span><span class=cB1>return</span><span class=cB0> <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l22"></span><span class=cB3>TRUE</a></span><span class=cB0>;
+<a name="l248"></a>  </span><span class=cB1>return</span><span class=cB0> <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l23"></span><span class=cB3>FALSE</a></span><span class=cB0>;
+<a name="l249"></a>}
+<a name="l250"></a>
+<a name="l251"></a>
+<a name="l252"></a></span><span class=cB9>I64</span><span class=cB0> SolTabX(</span><span class=cB9>I64</span><span class=cB0> col)
+<a name="l253"></a>{
+<a name="l254"></a>  </span><span class=cB1>return</span><span class=cB0> SOL_TAB_X0 + col * SOL_TAB_STEP;
+<a name="l255"></a>}
+<a name="l256"></a></span><span class=cB9>I64</span><span class=cB0> SolFoundX(</span><span class=cB9>I64</span><span class=cB0> fi)
+<a name="l257"></a>{
+<a name="l258"></a>  </span><span class=cB1>return</span><span class=cB0> SOL_FOUND_X0 + fi * SOL_FOUND_STEP;
+<a name="l259"></a>}
+<a name="l260"></a>
+<a name="l261"></a></span><span class=cB9>I64</span><span class=cB0> SolTabCardY(</span><span class=cB9>I64</span><span class=cB0> col, </span><span class=cB9>I64</span><span class=cB0> idx)
+<a name="l262"></a>{
+<a name="l263"></a>  </span><span class=cB9>I64</span><span class=cB0> fd, y;
+<a name="l264"></a>  fd = g_sol_tab[col].n - g_sol_tab[col].n_up;
+<a name="l265"></a>  y = SOL_TAB_Y;
+<a name="l266"></a>  </span><span class=cB1>if</span><span class=cB0> (idx &lt; fd) </span><span class=cB1>return</span><span class=cB0> y + idx * SOL_FD_VSTEP;
+<a name="l267"></a>  y += fd * SOL_FD_VSTEP;
+<a name="l268"></a>  y += (idx - fd) * SOL_FU_VSTEP;
+<a name="l269"></a>  </span><span class=cB1>return</span><span class=cB0> y;
+<a name="l270"></a>}
+<a name="l271"></a>
+<a name="l272"></a>
+<a name="l273"></a></span><span class=cB9>I64</span><span class=cB0> SolHitTest(</span><span class=cB9>I64</span><span class=cB0> px, </span><span class=cB9>I64</span><span class=cB0> py, </span><span class=cB9>I64</span><span class=cB0> *out_idx)
+<a name="l274"></a>{
+<a name="l275"></a>  </span><span class=cB9>I64</span><span class=cB0> col, fi, i, fd, cy, ncy, fx, tx;
+<a name="l276"></a>  *out_idx = 0;
+<a name="l277"></a>
+<a name="l278"></a>  </span><span class=cB1>if</span><span class=cB0> (px &gt;= SOL_STOCK_X &amp;&amp; px &lt; SOL_STOCK_X + CARD_W &amp;&amp;
+<a name="l279"></a>      py &gt;= SOL_STOCK_Y &amp;&amp; py &lt; SOL_STOCK_Y + CARD_H)
+<a name="l280"></a>    </span><span class=cB1>return</span><span class=cB0> SOL_PID_STOCK;
+<a name="l281"></a>
+<a name="l282"></a>  </span><span class=cB1>if</span><span class=cB0> (px &gt;= SOL_WASTE_X &amp;&amp; px &lt; SOL_WASTE_X + CARD_W &amp;&amp;
+<a name="l283"></a>      py &gt;= SOL_WASTE_Y &amp;&amp; py &lt; SOL_WASTE_Y + CARD_H)
+<a name="l284"></a>    </span><span class=cB1>return</span><span class=cB0> SOL_PID_WASTE;
+<a name="l285"></a>
+<a name="l286"></a>  </span><span class=cB1>for</span><span class=cB0> (fi = 0; fi &lt; 4; fi++)
+<a name="l287"></a>  </span><span class=cB7>{</span><span class=cB0>
+<a name="l288"></a>    fx = SolFoundX(fi);
+<a name="l289"></a>    </span><span class=cB1>if</span><span class=cB0> (px &gt;= fx &amp;&amp; px &lt; fx + CARD_W &amp;&amp;
+<a name="l290"></a>        py &gt;= SOL_FOUND_Y &amp;&amp; py &lt; SOL_FOUND_Y + CARD_H)
+<a name="l291"></a>      </span><span class=cB1>return</span><span class=cB0> SOL_PID_FOUND0 + fi;
+<a name="l292"></a>  </span><span class=cB7>}</span><span class=cB0>
+<a name="l293"></a>
+<a name="l294"></a>  </span><span class=cB1>for</span><span class=cB0> (col = 0; col &lt; 7; col++)
+<a name="l295"></a>  </span><span class=cB7>{</span><span class=cB0>
+<a name="l296"></a>    tx = SolTabX(col);
+<a name="l297"></a>    </span><span class=cB1>if</span><span class=cB0> (px &lt; tx || px &gt;= tx + CARD_W) </span><span class=cB1>goto</span><span class=cB0> sol_next_col;
+<a name="l298"></a>
+<a name="l299"></a>    </span><span class=cB1>if</span><span class=cB0> (g_sol_tab[col].n == 0)
+<a name="l300"></a>    {
+<a name="l301"></a>      </span><span class=cB1>if</span><span class=cB0> (py &gt;= SOL_TAB_Y &amp;&amp; py &lt; SOL_TAB_Y + CARD_H)
+<a name="l302"></a>        </span><span class=cB1>return</span><span class=cB0> SOL_PID_TAB0 + col;
+<a name="l303"></a>      </span><span class=cB1>goto</span><span class=cB0> sol_next_col;
+<a name="l304"></a>    }
+<a name="l305"></a>
+<a name="l306"></a>    fd = g_sol_tab[col].n - g_sol_tab[col].n_up;
+<a name="l307"></a>    </span><span class=cB1>for</span><span class=cB0> (i = g_sol_tab[col].n - 1; i &gt;= 0; i--)
+<a name="l308"></a>    {
+<a name="l309"></a>      cy = SolTabCardY(col, i);
+<a name="l310"></a>      </span><span class=cB1>if</span><span class=cB0> (i &lt; g_sol_tab[col].n - 1)
+<a name="l311"></a>        ncy = SolTabCardY(col, i + 1);
+<a name="l312"></a>      </span><span class=cB1>else</span><span class=cB0>
+<a name="l313"></a>        ncy = cy + CARD_H;
+<a name="l314"></a>      </span><span class=cB1>if</span><span class=cB0> (py &gt;= cy &amp;&amp; py &lt; ncy)
+<a name="l315"></a>      </span><span class=cB7>{</span><span class=cB0>
+<a name="l316"></a>        </span><span class=cB1>if</span><span class=cB0> (i &gt;= fd)
+<a name="l317"></a>        {
+<a name="l318"></a>          *out_idx = i;
+<a name="l319"></a>          </span><span class=cB1>return</span><span class=cB0> SOL_PID_TAB0 + col;
+<a name="l320"></a>        }
+<a name="l321"></a>        </span><span class=cB1>break</span><span class=cB0>;
+<a name="l322"></a>      </span><span class=cB7>}</span><span class=cB0>
+<a name="l323"></a>    }
+<a name="l324"></a>sol_next_col:
+<a name="l325"></a>  </span><span class=cB7>}</span><span class=cB0>
+<a name="l326"></a>  </span><span class=cB1>return</span><span class=cB0> SOL_PID_NONE;
+<a name="l327"></a>}
+<a name="l328"></a>
+<a name="l329"></a>
+<a name="l330"></a></span><span class=cB1>U0</span><span class=cB0> SolDrawBoard(</span><span class=cB9>CDC</span><span class=cB0> *dc)
+<a name="l331"></a>{
+<a name="l332"></a>  </span><span class=cB9>I64</span><span class=cB0> col, fi, i, fx, tx, ty, fd, ndraw;
+<a name="l333"></a>
+<a name="l334"></a>  dc-&gt;color = 2;
+<a name="l335"></a>  <a href="http://tinkeros.github.io/WbGit/Adam/Gr/GrBitMap.html#l1218"></span><span class=cB5>GrRect</a></span><span class=cB0>(dc, 0, 0, <a href="http://tinkeros.github.io/WbGit/Kernel/KCfg.html#l4"></span><span class=cB3>GR_WIDTH</a></span><span class=cB0>, <a href="http://tinkeros.github.io/WbGit/Kernel/KCfg.html#l5"></span><span class=cB3>GR_HEIGHT</a></span><span class=cB0>);
+<a name="l336"></a>
+<a name="l337"></a>  </span><span class=cB1>if</span><span class=cB0> (g_sol_stock.n &gt; 0)
+<a name="l338"></a>    DrawCardBack(dc, SOL_STOCK_X, SOL_STOCK_Y);
+<a name="l339"></a>  </span><span class=cB1>else</span><span class=cB0>
+<a name="l340"></a>  </span><span class=cB7>{</span><span class=cB0>
+<a name="l341"></a>    DrawCardSlot(dc, SOL_STOCK_X, SOL_STOCK_Y);
+<a name="l342"></a>    dc-&gt;color = <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l3409"></span><span class=cB3>DKGRAY</a></span><span class=cB0>;
+<a name="l343"></a>    <a href="http://tinkeros.github.io/WbGit/Adam/Gr/GrBitMap.html#l1199"></span><span class=cB5>GrPrint</a></span><span class=cB0>(dc, SOL_STOCK_X + CARD_W / 2 - 12, SOL_STOCK_Y + CARD_H / 2 - 4, </span><span class=cB6>&quot;&gt;&gt;&gt;&quot;</span><span class=cB0>);
+<a name="l344"></a>  </span><span class=cB7>}</span><span class=cB0>
+<a name="l345"></a>  dc-&gt;color = <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l3416"></span><span class=cB3>WHITE</a></span><span class=cB0>;
+<a name="l346"></a>  <a href="http://tinkeros.github.io/WbGit/Adam/Gr/GrBitMap.html#l1199"></span><span class=cB5>GrPrint</a></span><span class=cB0>(dc, SOL_STOCK_X + 2, SOL_STOCK_Y + CARD_H + 2, </span><span class=cB6>&quot;%d&quot;</span><span class=cB0>, g_sol_stock.n);
+<a name="l347"></a>
+<a name="l348"></a>  ndraw = g_sol_waste.n;
+<a name="l349"></a>  </span><span class=cB1>if</span><span class=cB0> (g_sol_drag &amp;&amp; g_sol_drag_pid == SOL_PID_WASTE) ndraw--;
+<a name="l350"></a>  </span><span class=cB1>if</span><span class=cB0> (ndraw &gt; 0)
+<a name="l351"></a>    DrawCard(dc, SOL_WASTE_X, SOL_WASTE_Y, &amp;g_sol_waste.cards[ndraw - 1]);
+<a name="l352"></a>  </span><span class=cB1>else</span><span class=cB0>
+<a name="l353"></a>    DrawCardSlot(dc, SOL_WASTE_X, SOL_WASTE_Y);
+<a name="l354"></a>
+<a name="l355"></a>  dc-&gt;color = <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l3416"></span><span class=cB3>WHITE</a></span><span class=cB0>;
+<a name="l356"></a>  <a href="http://tinkeros.github.io/WbGit/Adam/Gr/GrBitMap.html#l1199"></span><span class=cB5>GrPrint</a></span><span class=cB0>(dc, SOL_TAB_X0 + 2 * SOL_TAB_STEP, SOL_STOCK_Y + 6, </span><span class=cB6>&quot;Moves:%d&quot;</span><span class=cB0>, g_sol_moves);
+<a name="l357"></a>
+<a name="l358"></a>  </span><span class=cB1>for</span><span class=cB0> (fi = 0; fi &lt; 4; fi++)
+<a name="l359"></a>  </span><span class=cB7>{</span><span class=cB0>
+<a name="l360"></a>    fx = SolFoundX(fi);
+<a name="l361"></a>    ndraw = g_sol_found[fi].n;
+<a name="l362"></a>    </span><span class=cB1>if</span><span class=cB0> (g_sol_drag &amp;&amp; g_sol_drag_pid == SOL_PID_FOUND0 + fi) ndraw--;
+<a name="l363"></a>    </span><span class=cB1>if</span><span class=cB0> (ndraw &gt; 0)
+<a name="l364"></a>      DrawCard(dc, fx, SOL_FOUND_Y, &amp;g_sol_found[fi].cards[ndraw - 1]);
+<a name="l365"></a>    </span><span class=cB1>else</span><span class=cB0>
+<a name="l366"></a>    {
+<a name="l367"></a>      DrawCardSlot(dc, fx, SOL_FOUND_Y);
+<a name="l368"></a>      DrawSuitSymbol(dc, fx + CARD_W / 2, SOL_FOUND_Y + CARD_H / 2, fi, 8);
+<a name="l369"></a>    }
+<a name="l370"></a>    dc-&gt;color = <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l3416"></span><span class=cB3>WHITE</a></span><span class=cB0>;
+<a name="l371"></a>    <a href="http://tinkeros.github.io/WbGit/Adam/Gr/GrBitMap.html#l1199"></span><span class=cB5>GrPrint</a></span><span class=cB0>(dc, fx + 4, SOL_FOUND_Y + CARD_H + 2, </span><span class=cB6>&quot;%d/13&quot;</span><span class=cB0>, g_sol_found[fi].n);
+<a name="l372"></a>  </span><span class=cB7>}</span><span class=cB0>
+<a name="l373"></a>
+<a name="l374"></a>  </span><span class=cB1>for</span><span class=cB0> (col = 0; col &lt; 7; col++)
+<a name="l375"></a>  </span><span class=cB7>{</span><span class=cB0>
+<a name="l376"></a>    tx = SolTabX(col);
+<a name="l377"></a>    fd = g_sol_tab[col].n - g_sol_tab[col].n_up;
+<a name="l378"></a>    ndraw = g_sol_tab[col].n;
+<a name="l379"></a>    </span><span class=cB1>if</span><span class=cB0> (g_sol_drag &amp;&amp; g_sol_drag_pid == SOL_PID_TAB0 + col)
+<a name="l380"></a>      ndraw = g_sol_drag_idx;
+<a name="l381"></a>
+<a name="l382"></a>    </span><span class=cB1>if</span><span class=cB0> (ndraw &lt;= 0)
+<a name="l383"></a>      DrawCardSlot(dc, tx, SOL_TAB_Y);
+<a name="l384"></a>    </span><span class=cB1>else</span><span class=cB0>
+<a name="l385"></a>      </span><span class=cB1>for</span><span class=cB0> (i = 0; i &lt; ndraw; i++)
+<a name="l386"></a>      {
+<a name="l387"></a>        ty = SolTabCardY(col, i);
+<a name="l388"></a>        </span><span class=cB1>if</span><span class=cB0> (i &lt; fd)
+<a name="l389"></a>          DrawCardBack(dc, tx, ty);
+<a name="l390"></a>        </span><span class=cB1>else</span><span class=cB0>
+<a name="l391"></a>          DrawCard(dc, tx, ty, &amp;g_sol_tab[col].cards[i]);
+<a name="l392"></a>      }
+<a name="l393"></a>  </span><span class=cB7>}</span><span class=cB0>
+<a name="l394"></a>}
+<a name="l395"></a>
+<a name="l396"></a>
+<a name="l397"></a></span><span class=cB9>I64</span><span class=cB0> SolFindFreeFly()
+<a name="l398"></a>{
+<a name="l399"></a>  </span><span class=cB9>I64</span><span class=cB0> i;
+<a name="l400"></a>  </span><span class=cB1>for</span><span class=cB0> (i = 0; i &lt; SOL_MAX_FLY; i++)
+<a name="l401"></a>    </span><span class=cB1>if</span><span class=cB0> (!g_sol_fly[i].active) </span><span class=cB1>return</span><span class=cB0> i;
+<a name="l402"></a>  </span><span class=cB1>return</span><span class=cB0> -1;
+<a name="l403"></a>}
+<a name="l404"></a>
+<a name="l405"></a></span><span class=cB9>I64</span><span class=cB0> SolActiveFlies()
+<a name="l406"></a>{
+<a name="l407"></a>  </span><span class=cB9>I64</span><span class=cB0> i, n;
+<a name="l408"></a>  n = 0;
+<a name="l409"></a>  </span><span class=cB1>for</span><span class=cB0> (i = 0; i &lt; SOL_MAX_FLY; i++)
+<a name="l410"></a>    </span><span class=cB1>if</span><span class=cB0> (g_sol_fly[i].active) n++;
+<a name="l411"></a>  </span><span class=cB1>return</span><span class=cB0> n;
+<a name="l412"></a>}
+<a name="l413"></a>
+<a name="l414"></a></span><span class=cB1>U0</span><span class=cB0> SolLaunchCard(</span><span class=cB9>I64</span><span class=cB0> slot, </span><span class=cB9>I64</span><span class=cB0> fi)
+<a name="l415"></a>{
+<a name="l416"></a>  </span><span class=cB9>I64</span><span class=cB0> mag;
+<a name="l417"></a>  SolPilePop(&amp;g_sol_found[fi], &amp;g_sol_fly[slot].card);
+<a name="l418"></a>  g_sol_found[fi].n_up = g_sol_found[fi].n;
+<a name="l419"></a>  g_sol_fly[slot].x = <a href="http://tinkeros.github.io/WbGit/Kernel/KernelB.html#l120"></span><span class=cB5>ToF64</a></span><span class=cB0>(SolFoundX</span><span class=cB7>(</span><span class=cB0>fi</span><span class=cB7>)</span><span class=cB0>);
+<a name="l420"></a>  g_sol_fly[slot].y = <a href="http://tinkeros.github.io/WbGit/Kernel/KernelB.html#l120"></span><span class=cB5>ToF64</a></span><span class=cB0>(SOL_FOUND_Y);
+<a name="l421"></a>  mag = 2 + <a href="http://tinkeros.github.io/WbGit/Adam/AMath.html#l167"></span><span class=cB5>RandU16</a></span><span class=cB0> % 8;
+<a name="l422"></a>  </span><span class=cB1>if</span><span class=cB0> (<a href="http://tinkeros.github.io/WbGit/Adam/AMath.html#l167"></span><span class=cB5>RandU16</a></span><span class=cB0> &amp; 1)
+<a name="l423"></a>    g_sol_fly[slot].vx = <a href="http://tinkeros.github.io/WbGit/Kernel/KernelB.html#l120"></span><span class=cB5>ToF64</a></span><span class=cB0>(mag);
+<a name="l424"></a>  </span><span class=cB1>else</span><span class=cB0>
+<a name="l425"></a>    g_sol_fly[slot].vx = <a href="http://tinkeros.github.io/WbGit/Kernel/KernelB.html#l120"></span><span class=cB5>ToF64</a></span><span class=cB0>(-mag);
+<a name="l426"></a>  g_sol_fly[slot].vy = <a href="http://tinkeros.github.io/WbGit/Kernel/KernelB.html#l120"></span><span class=cB5>ToF64</a></span><span class=cB0>(-</span><span class=cB7>(<a href="http://tinkeros.github.io/WbGit/Adam/AMath.html#l167"></span><span class=cB5>RandU16</a></span><span class=cB0> % 7</span><span class=cB7>)</span><span class=cB0> - 2);
+<a name="l427"></a>  g_sol_fly[slot].active = <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l22"></span><span class=cB3>TRUE</a></span><span class=cB0>;
+<a name="l428"></a>}
+<a name="l429"></a>
+<a name="l430"></a></span><span class=cB1>U0</span><span class=cB0> SolStartWin()
+<a name="l431"></a>{
+<a name="l432"></a>  </span><span class=cB9>I64</span><span class=cB0> i;
+<a name="l433"></a>  SolResetAnim;
+<a name="l434"></a>  g_sol_won = <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l22"></span><span class=cB3>TRUE</a></span><span class=cB0>;
+<a name="l435"></a>  g_sol_anim = <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l22"></span><span class=cB3>TRUE</a></span><span class=cB0>;
+<a name="l436"></a>  g_sol_autocomplete = <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l23"></span><span class=cB3>FALSE</a></span><span class=cB0>;
+<a name="l437"></a>  g_sol_drag = <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l23"></span><span class=cB3>FALSE</a></span><span class=cB0>;
+<a name="l438"></a>  </span><span class=cB1>for</span><span class=cB0> (i = 0; i &lt; SOL_MAX_FLY; i++)
+<a name="l439"></a>    g_sol_fly[i].active = <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l23"></span><span class=cB3>FALSE</a></span><span class=cB0>;
+<a name="l440"></a>  g_sol_anim_found = 3;
+<a name="l441"></a>  g_sol_anim_timer = 0;
+<a name="l442"></a>  g_sol_canvas = <a href="http://tinkeros.github.io/WbGit/Adam/Gr/GrDC.html#l201"></span><span class=cB5>DCNew</a></span><span class=cB0>(<a href="http://tinkeros.github.io/WbGit/Kernel/KCfg.html#l4"></span><span class=cB3>GR_WIDTH</a></span><span class=cB0>, <a href="http://tinkeros.github.io/WbGit/Kernel/KCfg.html#l5"></span><span class=cB3>GR_HEIGHT</a></span><span class=cB0>);
+<a name="l443"></a>  SolDrawBoard(g_sol_canvas);
+<a name="l444"></a>}
+<a name="l445"></a>
+<a name="l446"></a></span><span class=cB1>U0</span><span class=cB0> SolWinStep()
+<a name="l447"></a>{
+<a name="l448"></a>  </span><span class=cB9>I64</span><span class=cB0> i, s, fi, f2, slot, left;
+<a name="l449"></a>  </span><span class=cB1>F64</span><span class=cB0> floor;
+<a name="l450"></a>
+<a name="l451"></a>  floor = <a href="http://tinkeros.github.io/WbGit/Kernel/KernelB.html#l120"></span><span class=cB5>ToF64</a></span><span class=cB0>(<a href="http://tinkeros.github.io/WbGit/Kernel/KCfg.html#l5"></span><span class=cB3>GR_HEIGHT</a></span><span class=cB0>);
+<a name="l452"></a>
+<a name="l453"></a>  </span><span class=cB1>if</span><span class=cB0> (g_sol_anim_timer &lt;= 0)
+<a name="l454"></a>  </span><span class=cB7>{</span><span class=cB0>
+<a name="l455"></a>    fi = -1;
+<a name="l456"></a>    </span><span class=cB1>for</span><span class=cB0> (i = 0; i &lt; 4; i++)
+<a name="l457"></a>    {
+<a name="l458"></a>      f2 = g_sol_anim_found + i;
+<a name="l459"></a>      </span><span class=cB1>if</span><span class=cB0> (f2 &gt;= 4) f2 -= 4;
+<a name="l460"></a>      </span><span class=cB1>if</span><span class=cB0> (g_sol_found[f2].n &gt; 0)
+<a name="l461"></a>      </span><span class=cB7>{</span><span class=cB0>
+<a name="l462"></a>        fi = f2;
+<a name="l463"></a>        </span><span class=cB1>break</span><span class=cB0>;
+<a name="l464"></a>      </span><span class=cB7>}</span><span class=cB0>
+<a name="l465"></a>    }
+<a name="l466"></a>    </span><span class=cB1>if</span><span class=cB0> (fi &gt;= 0)
+<a name="l467"></a>    {
+<a name="l468"></a>      slot = SolFindFreeFly();
+<a name="l469"></a>      </span><span class=cB1>if</span><span class=cB0> (slot &gt;= 0)
+<a name="l470"></a>      </span><span class=cB7>{</span><span class=cB0>
+<a name="l471"></a>        SolLaunchCard(slot, fi);
+<a name="l472"></a>        g_sol_anim_found = fi + 1;
+<a name="l473"></a>        </span><span class=cB1>if</span><span class=cB0> (g_sol_anim_found &gt;= 4) g_sol_anim_found = 0;
+<a name="l474"></a>        g_sol_anim_timer = 3;
+<a name="l475"></a>      </span><span class=cB7>}</span><span class=cB0>
+<a name="l476"></a>    }
+<a name="l477"></a>  </span><span class=cB7>}</span><span class=cB0>
+<a name="l478"></a>  </span><span class=cB1>else</span><span class=cB0>
+<a name="l479"></a>    g_sol_anim_timer--;
+<a name="l480"></a>
+<a name="l481"></a>  </span><span class=cB1>for</span><span class=cB0> (i = 0; i &lt; SOL_MAX_FLY; i++)
+<a name="l482"></a>  </span><span class=cB7>{</span><span class=cB0>
+<a name="l483"></a>    </span><span class=cB1>if</span><span class=cB0> (!g_sol_fly[i].active) </span><span class=cB1>goto</span><span class=cB0> sol_fly_next;
+<a name="l484"></a>    </span><span class=cB1>for</span><span class=cB0> (s = 0; s &lt; SOL_SUBSTEPS; s++)
+<a name="l485"></a>    {
+<a name="l486"></a>      g_sol_fly[i].vy += SOL_GRAV;
+<a name="l487"></a>      g_sol_fly[i].x += g_sol_fly[i].vx;
+<a name="l488"></a>      g_sol_fly[i].y += g_sol_fly[i].vy;
+<a name="l489"></a>      </span><span class=cB1>if</span><span class=cB0> (g_sol_fly[i].y + CARD_H &gt;= floor)
+<a name="l490"></a>      </span><span class=cB7>{</span><span class=cB0>
+<a name="l491"></a>        g_sol_fly[i].y = floor - CARD_H;
+<a name="l492"></a>        g_sol_fly[i].vy = -g_sol_fly[i].vy * SOL_BOUNCE;
+<a name="l493"></a>      </span><span class=cB7>}</span><span class=cB0>
+<a name="l494"></a>      DrawCard(g_sol_canvas, <a href="http://tinkeros.github.io/WbGit/Kernel/KernelB.html#l121"></span><span class=cB5>ToI64</a></span><span class=cB7>(</span><span class=cB0>g_sol_fly[i].x</span><span class=cB7>)</span><span class=cB0>, <a href="http://tinkeros.github.io/WbGit/Kernel/KernelB.html#l121"></span><span class=cB5>ToI64</a></span><span class=cB7>(</span><span class=cB0>g_sol_fly[i].y</span><span class=cB7>)</span><span class=cB0>,
+<a name="l495"></a>          &amp;g_sol_fly[i].card);
+<a name="l496"></a>      </span><span class=cB1>if</span><span class=cB0> (g_sol_fly[i].x + CARD_W &lt; 0 || g_sol_fly[i].x &gt; <a href="http://tinkeros.github.io/WbGit/Kernel/KernelB.html#l120"></span><span class=cB5>ToF64</a></span><span class=cB7>(<a href="http://tinkeros.github.io/WbGit/Kernel/KCfg.html#l4"></span><span class=cB3>GR_WIDTH</a></span><span class=cB7>)</span><span class=cB0>)
+<a name="l497"></a>      </span><span class=cB7>{</span><span class=cB0>
+<a name="l498"></a>        g_sol_fly[i].active = <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l23"></span><span class=cB3>FALSE</a></span><span class=cB0>;
+<a name="l499"></a>        </span><span class=cB1>goto</span><span class=cB0> sol_fly_next;
+<a name="l500"></a>      </span><span class=cB7>}</span><span class=cB0>
+<a name="l501"></a>    }
+<a name="l502"></a>sol_fly_next:
+<a name="l503"></a>  </span><span class=cB7>}</span><span class=cB0>
+<a name="l504"></a>
+<a name="l505"></a>  left = 0;
+<a name="l506"></a>  </span><span class=cB1>for</span><span class=cB0> (i = 0; i &lt; 4; i++) left += g_sol_found[i].n;
+<a name="l507"></a>  </span><span class=cB1>if</span><span class=cB0> (left == 0 &amp;&amp; SolActiveFlies == 0)
+<a name="l508"></a>    g_sol_anim = <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l23"></span><span class=cB3>FALSE</a></span><span class=cB0>;
+<a name="l509"></a>}
+<a name="l510"></a>
+<a name="l511"></a>
+<a name="l512"></a></span><span class=cB1>U0</span><span class=cB0> SolDeckClick()
+<a name="l513"></a>{
+<a name="l514"></a>  CCard c;
+<a name="l515"></a>  </span><span class=cB1>if</span><span class=cB0> (g_sol_stock.n &gt; 0)
+<a name="l516"></a>  </span><span class=cB7>{</span><span class=cB0>
+<a name="l517"></a>    SolPilePop(&amp;g_sol_stock, &amp;c);
+<a name="l518"></a>    SolPilePush(&amp;g_sol_waste, &amp;c, <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l22"></span><span class=cB3>TRUE</a></span><span class=cB0>);
+<a name="l519"></a>  </span><span class=cB7>}</span><span class=cB0>
+<a name="l520"></a>  </span><span class=cB1>else</span><span class=cB0>
+<a name="l521"></a>    </span><span class=cB1>while</span><span class=cB0> (g_sol_waste.n &gt; 0)
+<a name="l522"></a>    </span><span class=cB7>{</span><span class=cB0>
+<a name="l523"></a>      SolPilePop(&amp;g_sol_waste, &amp;c);
+<a name="l524"></a>      SolPilePush(&amp;g_sol_stock, &amp;c, <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l23"></span><span class=cB3>FALSE</a></span><span class=cB0>);
+<a name="l525"></a>    </span><span class=cB7>}</span><span class=cB0>
+<a name="l526"></a>}
+<a name="l527"></a>
+<a name="l528"></a></span><span class=cB1>U0</span><span class=cB0> SolBeginDrag(</span><span class=cB9>I64</span><span class=cB0> pid, </span><span class=cB9>I64</span><span class=cB0> idx, </span><span class=cB9>I64</span><span class=cB0> px, </span><span class=cB9>I64</span><span class=cB0> py)
+<a name="l529"></a>{
+<a name="l530"></a>  </span><span class=cB9>I64</span><span class=cB0> col, fi, i, n, fd, cx, cy;
+<a name="l531"></a>  CSolPile *src;
+<a name="l532"></a>
+<a name="l533"></a>  src = <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l21"></span><span class=cB3>NULL</a></span><span class=cB0>;
+<a name="l534"></a>  cx = 0;
+<a name="l535"></a>  cy = 0;
+<a name="l536"></a>
+<a name="l537"></a>  </span><span class=cB1>if</span><span class=cB0> (pid == SOL_PID_WASTE)
+<a name="l538"></a>  </span><span class=cB7>{</span><span class=cB0>
+<a name="l539"></a>    </span><span class=cB1>if</span><span class=cB0> (g_sol_waste.n == 0) </span><span class=cB1>return</span><span class=cB0>;
+<a name="l540"></a>    src = &amp;g_sol_waste;
+<a name="l541"></a>    idx = g_sol_waste.n - 1;
+<a name="l542"></a>    cx = SOL_WASTE_X;
+<a name="l543"></a>    cy = SOL_WASTE_Y;
+<a name="l544"></a>  </span><span class=cB7>}</span><span class=cB0>
+<a name="l545"></a>  </span><span class=cB1>else</span><span class=cB0> </span><span class=cB1>if</span><span class=cB0> (pid &gt;= SOL_PID_FOUND0 &amp;&amp; pid &lt;= SOL_PID_FOUND0 + 3)
+<a name="l546"></a>  </span><span class=cB7>{</span><span class=cB0>
+<a name="l547"></a>    fi = pid - SOL_PID_FOUND0;
+<a name="l548"></a>    </span><span class=cB1>if</span><span class=cB0> (g_sol_found[fi].n == 0) </span><span class=cB1>return</span><span class=cB0>;
+<a name="l549"></a>    src = &amp;g_sol_found[fi];
+<a name="l550"></a>    idx = g_sol_found[fi].n - 1;
+<a name="l551"></a>    cx = SolFoundX(fi);
+<a name="l552"></a>    cy = SOL_FOUND_Y;
+<a name="l553"></a>  </span><span class=cB7>}</span><span class=cB0>
+<a name="l554"></a>  </span><span class=cB1>else</span><span class=cB0> </span><span class=cB1>if</span><span class=cB0> (pid &gt;= SOL_PID_TAB0 &amp;&amp; pid &lt;= SOL_PID_TAB0 + 6)
+<a name="l555"></a>  </span><span class=cB7>{</span><span class=cB0>
+<a name="l556"></a>    col = pid - SOL_PID_TAB0;
+<a name="l557"></a>    </span><span class=cB1>if</span><span class=cB0> (g_sol_tab[col].n == 0) </span><span class=cB1>return</span><span class=cB0>;
+<a name="l558"></a>    fd = g_sol_tab[col].n - g_sol_tab[col].n_up;
+<a name="l559"></a>    </span><span class=cB1>if</span><span class=cB0> (idx &lt; fd) </span><span class=cB1>return</span><span class=cB0>;
+<a name="l560"></a>    </span><span class=cB1>if</span><span class=cB0> (!SolIsValidRun</span><span class=cB7>(</span><span class=cB0>&amp;g_sol_tab[col], idx</span><span class=cB7>)</span><span class=cB0>) </span><span class=cB1>return</span><span class=cB0>;
+<a name="l561"></a>    src = &amp;g_sol_tab[col];
+<a name="l562"></a>    cx = SolTabX(col);
+<a name="l563"></a>    cy = SolTabCardY(col, idx);
+<a name="l564"></a>  </span><span class=cB7>}</span><span class=cB0>
+<a name="l565"></a>
+<a name="l566"></a>  </span><span class=cB1>if</span><span class=cB0> (!src) </span><span class=cB1>return</span><span class=cB0>;
+<a name="l567"></a>
+<a name="l568"></a>  n = src-&gt;n - idx;
+<a name="l569"></a>  </span><span class=cB1>for</span><span class=cB0> (i = 0; i &lt; n; i++)
+<a name="l570"></a>    <a href="http://tinkeros.github.io/WbGit/Kernel/KMisc.html#l134"></span><span class=cB5>ClassCpy</a></span><span class=cB0>(&amp;g_sol_drag_cards[i], &amp;src-&gt;cards[idx + i]);
+<a name="l571"></a>
+<a name="l572"></a>  g_sol_drag = <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l22"></span><span class=cB3>TRUE</a></span><span class=cB0>;
+<a name="l573"></a>  g_sol_drag_pid = pid;
+<a name="l574"></a>  g_sol_drag_idx = idx;
+<a name="l575"></a>  g_sol_drag_n = n;
+<a name="l576"></a>  g_sol_grab_dx = px - cx;
+<a name="l577"></a>  g_sol_grab_dy = py - cy;
+<a name="l578"></a>}
+<a name="l579"></a>
+<a name="l580"></a></span><span class=cB1>U0</span><span class=cB0> SolEndDrag(</span><span class=cB9>I64</span><span class=cB0> px, </span><span class=cB9>I64</span><span class=cB0> py)
+<a name="l581"></a>{
+<a name="l582"></a>  </span><span class=cB9>I64</span><span class=cB0> pid, idx, col, fi, n;
+<a name="l583"></a>  CSolPile *src;
+<a name="l584"></a>  CCard *base;
+<a name="l585"></a>  </span><span class=cB1>Bool</span><span class=cB0> moved;
+<a name="l586"></a>
+<a name="l587"></a>  </span><span class=cB1>if</span><span class=cB0> (!g_sol_drag) </span><span class=cB1>return</span><span class=cB0>;
+<a name="l588"></a>
+<a name="l589"></a>  pid = SolHitTest(px, py, &amp;idx);
+<a name="l590"></a>  src = SolPileFromPid(g_sol_drag_pid);
+<a name="l591"></a>  base = &amp;g_sol_drag_cards[0];
+<a name="l592"></a>  n = g_sol_drag_n;
+<a name="l593"></a>  moved = <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l23"></span><span class=cB3>FALSE</a></span><span class=cB0>;
+<a name="l594"></a>
+<a name="l595"></a>  </span><span class=cB1>if</span><span class=cB0> (src)
+<a name="l596"></a>  </span><span class=cB7>{</span><span class=cB0>
+<a name="l597"></a>    </span><span class=cB1>if</span><span class=cB0> (pid &gt;= SOL_PID_FOUND0 &amp;&amp; pid &lt;= SOL_PID_FOUND0 + 3 &amp;&amp; n == 1)
+<a name="l598"></a>    {
+<a name="l599"></a>      fi = pid - SOL_PID_FOUND0;
+<a name="l600"></a>      </span><span class=cB1>if</span><span class=cB0> (SolCanGoOnFound</span><span class=cB7>(</span><span class=cB0>base, &amp;g_sol_found[fi]</span><span class=cB7>)</span><span class=cB0>)
+<a name="l601"></a>      </span><span class=cB7>{</span><span class=cB0>
+<a name="l602"></a>        SolMoveRun(src, g_sol_drag_idx, n, &amp;g_sol_found[fi]);
+<a name="l603"></a>        moved = <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l22"></span><span class=cB3>TRUE</a></span><span class=cB0>;
+<a name="l604"></a>      </span><span class=cB7>}</span><span class=cB0>
+<a name="l605"></a>    }
+<a name="l606"></a>    </span><span class=cB1>else</span><span class=cB0> </span><span class=cB1>if</span><span class=cB0> (pid &gt;= SOL_PID_TAB0 &amp;&amp; pid &lt;= SOL_PID_TAB0 + 6)
+<a name="l607"></a>    {
+<a name="l608"></a>      col = pid - SOL_PID_TAB0;
+<a name="l609"></a>      </span><span class=cB1>if</span><span class=cB0> (&amp;g_sol_tab[col] != src &amp;&amp; SolCanGoOnTab</span><span class=cB7>(</span><span class=cB0>base, &amp;g_sol_tab[col]</span><span class=cB7>)</span><span class=cB0>)
+<a name="l610"></a>      </span><span class=cB7>{</span><span class=cB0>
+<a name="l611"></a>        SolMoveRun(src, g_sol_drag_idx, n, &amp;g_sol_tab[col]);
+<a name="l612"></a>        moved = <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l22"></span><span class=cB3>TRUE</a></span><span class=cB0>;
+<a name="l613"></a>      </span><span class=cB7>}</span><span class=cB0>
+<a name="l614"></a>    }
+<a name="l615"></a>  </span><span class=cB7>}</span><span class=cB0>
+<a name="l616"></a>
+<a name="l617"></a>  g_sol_drag = <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l23"></span><span class=cB3>FALSE</a></span><span class=cB0>;
+<a name="l618"></a>  </span><span class=cB1>if</span><span class=cB0> (moved)
+<a name="l619"></a>  </span><span class=cB7>{</span><span class=cB0>
+<a name="l620"></a>    g_sol_moves++;
+<a name="l621"></a>    </span><span class=cB1>if</span><span class=cB0> (SolCheckWin</span><span class=cB7>()</span><span class=cB0>)
+<a name="l622"></a>      SolStartWin;
+<a name="l623"></a>    </span><span class=cB1>else</span><span class=cB0> </span><span class=cB1>if</span><span class=cB0> (SolCanAutoComplete</span><span class=cB7>()</span><span class=cB0>)
+<a name="l624"></a>      g_sol_autocomplete = <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l22"></span><span class=cB3>TRUE</a></span><span class=cB0>;
+<a name="l625"></a>  </span><span class=cB7>}</span><span class=cB0>
+<a name="l626"></a>}
+<a name="l627"></a>
+<a name="l628"></a></span><span class=cB1>U0</span><span class=cB0> SolAutoFoundAt(</span><span class=cB9>I64</span><span class=cB0> px, </span><span class=cB9>I64</span><span class=cB0> py)
+<a name="l629"></a>{
+<a name="l630"></a>  </span><span class=cB9>I64</span><span class=cB0> pid, idx, col;
+<a name="l631"></a>  </span><span class=cB1>Bool</span><span class=cB0> ok = <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l23"></span><span class=cB3>FALSE</a></span><span class=cB0>;
+<a name="l632"></a>  g_sol_drag = <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l23"></span><span class=cB3>FALSE</a></span><span class=cB0>;
+<a name="l633"></a>  pid = SolHitTest(px, py, &amp;idx);
+<a name="l634"></a>  </span><span class=cB1>if</span><span class=cB0> (pid == SOL_PID_WASTE)
+<a name="l635"></a>    ok = SolTryAutoFound(&amp;g_sol_waste);
+<a name="l636"></a>  </span><span class=cB1>else</span><span class=cB0> </span><span class=cB1>if</span><span class=cB0> (pid &gt;= SOL_PID_TAB0 &amp;&amp; pid &lt;= SOL_PID_TAB0 + 6)
+<a name="l637"></a>  </span><span class=cB7>{</span><span class=cB0>
+<a name="l638"></a>    col = pid - SOL_PID_TAB0;
+<a name="l639"></a>    ok = SolTryAutoFound(&amp;g_sol_tab[col]);
+<a name="l640"></a>  </span><span class=cB7>}</span><span class=cB0>
+<a name="l641"></a>  </span><span class=cB1>if</span><span class=cB0> (ok)
+<a name="l642"></a>  </span><span class=cB7>{</span><span class=cB0>
+<a name="l643"></a>    </span><span class=cB1>if</span><span class=cB0> (SolCheckWin</span><span class=cB7>()</span><span class=cB0>)
+<a name="l644"></a>      SolStartWin;
+<a name="l645"></a>    </span><span class=cB1>else</span><span class=cB0> </span><span class=cB1>if</span><span class=cB0> (SolCanAutoComplete</span><span class=cB7>()</span><span class=cB0>)
+<a name="l646"></a>      g_sol_autocomplete = <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l22"></span><span class=cB3>TRUE</a></span><span class=cB0>;
+<a name="l647"></a>  </span><span class=cB7>}</span><span class=cB0>
+<a name="l648"></a>}
+<a name="l649"></a>
+<a name="l650"></a></span><span class=cB1>U0</span><span class=cB0> SolMouseDown(</span><span class=cB9>I64</span><span class=cB0> px, </span><span class=cB9>I64</span><span class=cB0> py)
+<a name="l651"></a>{
+<a name="l652"></a>  </span><span class=cB9>I64</span><span class=cB0> pid, idx;
+<a name="l653"></a>  </span><span class=cB1>if</span><span class=cB0> (g_sol_won || g_sol_autocomplete) </span><span class=cB1>return</span><span class=cB0>;
+<a name="l654"></a>  pid = SolHitTest(px, py, &amp;idx);
+<a name="l655"></a>  </span><span class=cB1>if</span><span class=cB0> (pid == SOL_PID_STOCK)
+<a name="l656"></a>    SolDeckClick;
+<a name="l657"></a>  </span><span class=cB1>else</span><span class=cB0>
+<a name="l658"></a>    SolBeginDrag(pid, idx, px, py);
+<a name="l659"></a>}
+<a name="l660"></a>
+<a name="l661"></a>
+<a name="l662"></a></span><span class=cB1>U0</span><span class=cB0> SolDrawIt(<a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l3769"></span><span class=cB9>CTask</a></span><span class=cB0> *task, </span><span class=cB9>CDC</span><span class=cB0> *dc)
+<a name="l663"></a>{
+<a name="l664"></a>  </span><span class=cB9>I64</span><span class=cB0> i, bx, by;
+<a name="l665"></a>
+<a name="l666"></a>  </span><span class=cB1>if</span><span class=cB0> (g_sol_won &amp;&amp; g_sol_canvas)
+<a name="l667"></a>  </span><span class=cB7>{</span><span class=cB0>
+<a name="l668"></a>    <a href="http://tinkeros.github.io/WbGit/Adam/Gr/GrBitMap.html#l83"></span><span class=cB5>GrBlot</a></span><span class=cB0>(dc, 0, 0, g_sol_canvas);
+<a name="l669"></a>    dc-&gt;color = <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l3409"></span><span class=cB3>DKGRAY</a></span><span class=cB0>;
+<a name="l670"></a>    <a href="http://tinkeros.github.io/WbGit/Adam/Gr/GrBitMap.html#l1218"></span><span class=cB5>GrRect</a></span><span class=cB0>(dc, 190, 6, 260, 24);
+<a name="l671"></a>    dc-&gt;color = <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l3415"></span><span class=cB3>YELLOW</a></span><span class=cB0>;
+<a name="l672"></a>    <a href="http://tinkeros.github.io/WbGit/Adam/Gr/GrBitMap.html#l1199"></span><span class=cB5>GrPrint</a></span><span class=cB0>(dc, 206, 14, </span><span class=cB6>&quot;*** YOU WIN! ***  N:new  ESC:quit&quot;</span><span class=cB0>);
+<a name="l673"></a>    </span><span class=cB1>return</span><span class=cB0>;
+<a name="l674"></a>  </span><span class=cB7>}</span><span class=cB0>
+<a name="l675"></a>
+<a name="l676"></a>  SolDrawBoard(dc);
+<a name="l677"></a>
+<a name="l678"></a>  </span><span class=cB1>if</span><span class=cB0> (g_sol_drag)
+<a name="l679"></a>  </span><span class=cB7>{</span><span class=cB0>
+<a name="l680"></a>    bx = g_sol_mx - g_sol_grab_dx;
+<a name="l681"></a>    by = g_sol_my - g_sol_grab_dy;
+<a name="l682"></a>    </span><span class=cB1>for</span><span class=cB0> (i = 0; i &lt; g_sol_drag_n; i++)
+<a name="l683"></a>      DrawCard(dc, bx, by + i * SOL_FU_VSTEP, &amp;g_sol_drag_cards[i]);
+<a name="l684"></a>  </span><span class=cB7>}</span><span class=cB0>
+<a name="l685"></a>
+<a name="l686"></a>  </span><span class=cB1>if</span><span class=cB0> (g_sol_autocomplete)
+<a name="l687"></a>  </span><span class=cB7>{</span><span class=cB0>
+<a name="l688"></a>    dc-&gt;color = <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l3409"></span><span class=cB3>DKGRAY</a></span><span class=cB0>;
+<a name="l689"></a>    <a href="http://tinkeros.github.io/WbGit/Adam/Gr/GrBitMap.html#l1218"></span><span class=cB5>GrRect</a></span><span class=cB0>(dc, 145, 192, 350, 24);
+<a name="l690"></a>    dc-&gt;color = <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l3411"></span><span class=cB3>LTGREEN</a></span><span class=cB0>;
+<a name="l691"></a>    <a href="http://tinkeros.github.io/WbGit/Adam/Gr/GrBitMap.html#l1199"></span><span class=cB5>GrPrint</a></span><span class=cB0>(dc, 170, 200, </span><span class=cB6>&quot;Auto-completing...  Moves: %d&quot;</span><span class=cB0>, g_sol_moves);
+<a name="l692"></a>  </span><span class=cB7>}</span><span class=cB0>
+<a name="l693"></a>
+<a name="l694"></a>  dc-&gt;color = <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l3401"></span><span class=cB3>BLACK</a></span><span class=cB0>;
+<a name="l695"></a>  <a href="http://tinkeros.github.io/WbGit/Adam/Gr/GrBitMap.html#l1218"></span><span class=cB5>GrRect</a></span><span class=cB0>(dc, 0, task-&gt;pix_height - 12, <a href="http://tinkeros.github.io/WbGit/Kernel/KCfg.html#l4"></span><span class=cB3>GR_WIDTH</a></span><span class=cB0>, 12);
+<a name="l696"></a>  dc-&gt;color = <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l3416"></span><span class=cB3>WHITE</a></span><span class=cB0>;
+<a name="l697"></a>  <a href="http://tinkeros.github.io/WbGit/Adam/Gr/GrBitMap.html#l1199"></span><span class=cB5>GrPrint</a></span><span class=cB0>(dc, 4, task-&gt;pix_height - 10,
+<a name="l698"></a>    </span><span class=cB6>&quot;Drag:move</span><span class=cB0>  </span><span class=cB6>Dbl/RClick:to foundation  Deck:deal  A:auto  N:new  ESC:quit&quot;</span><span class=cB0>);
+<a name="l699"></a>}
+<a name="l700"></a>
+<a name="l701"></a>
+<a name="l702"></a></span><span class=cB1>U0</span><span class=cB0> Solitaire()
+<a name="l703"></a>{
+<a name="l704"></a>  </span><span class=cB9>I64</span><span class=cB0> arg1, arg2, msg;
+<a name="l705"></a>
+<a name="l706"></a>  card_w = SOL_CARD_W;
+<a name="l707"></a>  card_h = SOL_CARD_H;
+<a name="l708"></a>  SolNewGame;
+<a name="l709"></a>
+<a name="l710"></a>  <a href="http://tinkeros.github.io/WbGit/Adam/TaskSettings.html#l30"></span><span class=cB5>SettingsPush</a></span><span class=cB0>;
+<a name="l711"></a>  <a href="http://tinkeros.github.io/WbGit/Kernel/KernelB.html#l292"></span><span class=cB5>Fs</a></span><span class=cB0>-&gt;text_attr = <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l3401"></span><span class=cB3>BLACK</a></span><span class=cB0> &lt;&lt; 4 + <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l3416"></span><span class=cB3>WHITE</a></span><span class=cB0>;
+<a name="l712"></a>  <a href="http://tinkeros.github.io/WbGit/Adam/Win.html#l618"></span><span class=cB5>WinBorder</a></span><span class=cB0>;
+<a name="l713"></a>  <a href="http://tinkeros.github.io/WbGit/Adam/Win.html#l589"></span><span class=cB5>WinMax</a></span><span class=cB0>;
+<a name="l714"></a>  <a href="http://tinkeros.github.io/WbGit/Adam/DolDoc/DocRecalcLib.html#l144"></span><span class=cB5>DocCursor</a></span><span class=cB0>;
+<a name="l715"></a>  <a href="http://tinkeros.github.io/WbGit/Adam/DolDoc/DocRecalcLib.html#l128"></span><span class=cB5>DocClear</a></span><span class=cB0>;
+<a name="l716"></a>  <a href="http://tinkeros.github.io/WbGit/Adam/AutoComplete/ACTask.html#l457"></span><span class=cB5>AutoComplete</a></span><span class=cB0>;
+<a name="l717"></a>  <a href="http://tinkeros.github.io/WbGit/Adam/DolDoc/DocFile.html#l365"></span><span class=cB5>Type</a></span><span class=cB0>(</span><span class=cB6>&quot;Solitaire.DD&quot;</span><span class=cB0>);
+<a name="l718"></a>  </span><span class=cB6>&quot;\nPress any key to start...\n&quot;</span><span class=cB0>;
+<a name="l719"></a>  <a href="http://tinkeros.github.io/WbGit/Kernel/SerialDev/Message.html#l157"></span><span class=cB5>GetKey</a></span><span class=cB0>;
+<a name="l720"></a>  <a href="http://tinkeros.github.io/WbGit/Adam/DolDoc/DocRecalcLib.html#l128"></span><span class=cB5>DocClear</a></span><span class=cB0>;
+<a name="l721"></a>  <a href="http://tinkeros.github.io/WbGit/Kernel/KernelB.html#l292"></span><span class=cB5>Fs</a></span><span class=cB0>-&gt;draw_it = &amp;SolDrawIt;
+<a name="l722"></a>
+<a name="l723"></a>  </span><span class=cB1>try</span><span class=cB0>
+<a name="l724"></a>  </span><span class=cB7>{</span><span class=cB0>
+<a name="l725"></a>    </span><span class=cB1>while</span><span class=cB0> (<a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l22"></span><span class=cB3>TRUE</a></span><span class=cB0>)
+<a name="l726"></a>    {
+<a name="l727"></a>      msg = <a href="http://tinkeros.github.io/WbGit/Kernel/SerialDev/Message.html#l41"></span><span class=cB5>ScanMsg</a></span><span class=cB0>(&amp;arg1, &amp;arg2,
+<a name="l728"></a>              </span><span class=cB7>(</span><span class=cB0>1 &lt;&lt; <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l3674"></span><span class=cB3>MSG_KEY_DOWN</a></span><span class=cB7>)</span><span class=cB0> | </span><span class=cB7>(</span><span class=cB0>1 &lt;&lt; <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l3676"></span><span class=cB3>MSG_MS_MOVE</a></span><span class=cB7>)</span><span class=cB0> |
+<a name="l729"></a>              </span><span class=cB7>(</span><span class=cB0>1 &lt;&lt; <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l3677"></span><span class=cB3>MSG_MS_L_DOWN</a></span><span class=cB7>)</span><span class=cB0> | </span><span class=cB7>(</span><span class=cB0>1 &lt;&lt; <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l3678"></span><span class=cB3>MSG_MS_L_UP</a></span><span class=cB7>)</span><span class=cB0> |
+<a name="l730"></a>              </span><span class=cB7>(</span><span class=cB0>1 &lt;&lt; <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l3679"></span><span class=cB3>MSG_MS_L_D_DOWN</a></span><span class=cB7>)</span><span class=cB0> | </span><span class=cB7>(</span><span class=cB0>1 &lt;&lt; <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l3681"></span><span class=cB3>MSG_MS_R_DOWN</a></span><span class=cB7>)</span><span class=cB0>);
+<a name="l731"></a>
+<a name="l732"></a>      </span><span class=cB1>if</span><span class=cB0> (msg == <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l3674"></span><span class=cB3>MSG_KEY_DOWN</a></span><span class=cB0>)
+<a name="l733"></a>      </span><span class=cB7>{</span><span class=cB0>
+<a name="l734"></a>        </span><span class=cB1>if</span><span class=cB0> (arg1 == <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l3954"></span><span class=cB3>CH_ESC</a></span><span class=cB0> || arg1 == <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l3955"></span><span class=cB3>CH_SHIFT_ESC</a></span><span class=cB0>)
+<a name="l735"></a>          </span><span class=cB1>goto</span><span class=cB0> sol_done;
+<a name="l736"></a>        </span><span class=cB1>if</span><span class=cB0> (arg1 == </span><span class=cB6>'n'</span><span class=cB0> || arg1 == </span><span class=cB6>'N'</span><span class=cB0>)
+<a name="l737"></a>          SolNewGame;
+<a name="l738"></a>        </span><span class=cB1>if</span><span class=cB0> (</span><span class=cB7>(</span><span class=cB0>arg1 == </span><span class=cB6>'a'</span><span class=cB0> || arg1 == </span><span class=cB6>'A'</span><span class=cB7>)</span><span class=cB0> &amp;&amp; !g_sol_won &amp;&amp; SolCanAutoComplete</span><span class=cB7>()</span><span class=cB0>)
+<a name="l739"></a>          g_sol_autocomplete = <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l22"></span><span class=cB3>TRUE</a></span><span class=cB0>;
+<a name="l740"></a>      </span><span class=cB7>}</span><span class=cB0>
+<a name="l741"></a>      </span><span class=cB1>else</span><span class=cB0> </span><span class=cB1>if</span><span class=cB0> (msg == <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l3676"></span><span class=cB3>MSG_MS_MOVE</a></span><span class=cB0>)
+<a name="l742"></a>      </span><span class=cB7>{</span><span class=cB0>
+<a name="l743"></a>        g_sol_mx = arg1;
+<a name="l744"></a>        g_sol_my = arg2;
+<a name="l745"></a>      </span><span class=cB7>}</span><span class=cB0>
+<a name="l746"></a>      </span><span class=cB1>else</span><span class=cB0> </span><span class=cB1>if</span><span class=cB0> (msg == <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l3677"></span><span class=cB3>MSG_MS_L_DOWN</a></span><span class=cB0>)
+<a name="l747"></a>      </span><span class=cB7>{</span><span class=cB0>
+<a name="l748"></a>        g_sol_mx = arg1;
+<a name="l749"></a>        g_sol_my = arg2;
+<a name="l750"></a>        SolMouseDown(arg1, arg2);
+<a name="l751"></a>      </span><span class=cB7>}</span><span class=cB0>
+<a name="l752"></a>      </span><span class=cB1>else</span><span class=cB0> </span><span class=cB1>if</span><span class=cB0> (msg == <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l3678"></span><span class=cB3>MSG_MS_L_UP</a></span><span class=cB0>)
+<a name="l753"></a>      </span><span class=cB7>{</span><span class=cB0>
+<a name="l754"></a>        g_sol_mx = arg1;
+<a name="l755"></a>        g_sol_my = arg2;
+<a name="l756"></a>        SolEndDrag(arg1, arg2);
+<a name="l757"></a>      </span><span class=cB7>}</span><span class=cB0>
+<a name="l758"></a>      </span><span class=cB1>else</span><span class=cB0> </span><span class=cB1>if</span><span class=cB0> (msg == <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l3679"></span><span class=cB3>MSG_MS_L_D_DOWN</a></span><span class=cB0> &amp;&amp; !g_sol_won &amp;&amp; !g_sol_autocomplete)
+<a name="l759"></a>        SolAutoFoundAt(arg1, arg2);
+<a name="l760"></a>      </span><span class=cB1>else</span><span class=cB0> </span><span class=cB1>if</span><span class=cB0> (msg == <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l3681"></span><span class=cB3>MSG_MS_R_DOWN</a></span><span class=cB0> &amp;&amp; !g_sol_won &amp;&amp; !g_sol_autocomplete)
+<a name="l761"></a>        SolAutoFoundAt(arg1, arg2);
+<a name="l762"></a>
+<a name="l763"></a>      </span><span class=cB1>if</span><span class=cB0> (g_sol_won)
+<a name="l764"></a>      </span><span class=cB7>{</span><span class=cB0>
+<a name="l765"></a>        </span><span class=cB1>if</span><span class=cB0> (g_sol_anim) SolWinStep;
+<a name="l766"></a>        <a href="http://tinkeros.github.io/WbGit/Kernel/KMisc.html#l159"></span><span class=cB5>Sleep</a></span><span class=cB0>(12);
+<a name="l767"></a>      </span><span class=cB7>}</span><span class=cB0>
+<a name="l768"></a>      </span><span class=cB1>else</span><span class=cB0> </span><span class=cB1>if</span><span class=cB0> (g_sol_autocomplete)
+<a name="l769"></a>      </span><span class=cB7>{</span><span class=cB0>
+<a name="l770"></a>        </span><span class=cB1>if</span><span class=cB0> (!SolAutoCompleteStep)
+<a name="l771"></a>          g_sol_autocomplete = <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l23"></span><span class=cB3>FALSE</a></span><span class=cB0>;
+<a name="l772"></a>        </span><span class=cB1>if</span><span class=cB0> (SolCheckWin</span><span class=cB7>()</span><span class=cB0>)
+<a name="l773"></a>          SolStartWin;
+<a name="l774"></a>        <a href="http://tinkeros.github.io/WbGit/Kernel/KMisc.html#l159"></span><span class=cB5>Sleep</a></span><span class=cB0>(40);
+<a name="l775"></a>      </span><span class=cB7>}</span><span class=cB0>
+<a name="l776"></a>      </span><span class=cB1>else</span><span class=cB0>
+<a name="l777"></a>        <a href="http://tinkeros.github.io/WbGit/Kernel/KMisc.html#l159"></span><span class=cB5>Sleep</a></span><span class=cB0>(16);
+<a name="l778"></a>    }
+<a name="l779"></a>sol_done:
+<a name="l780"></a>    ;
+<a name="l781"></a>  </span><span class=cB7>}</span><span class=cB0>
+<a name="l782"></a>  </span><span class=cB1>catch</span><span class=cB0>
+<a name="l783"></a>    <a href="http://tinkeros.github.io/WbGit/Kernel/KExcept.html#l45"></span><span class=cB5>PutExcept</a></span><span class=cB0>;
+<a name="l784"></a>
+<a name="l785"></a>  <a href="http://tinkeros.github.io/WbGit/Kernel/KernelB.html#l292"></span><span class=cB5>Fs</a></span><span class=cB0>-&gt;draw_it = <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l21"></span><span class=cB3>NULL</a></span><span class=cB0>;
+<a name="l786"></a>  <a href="http://tinkeros.github.io/WbGit/Adam/WinMgr.html#l36"></span><span class=cB5>Refresh</a></span><span class=cB0>;
+<a name="l787"></a>  </span><span class=cB1>if</span><span class=cB0> (g_sol_canvas)
+<a name="l788"></a>  </span><span class=cB7>{</span><span class=cB0>
+<a name="l789"></a>    <a href="http://tinkeros.github.io/WbGit/Adam/Gr/GrDC.html#l223"></span><span class=cB5>DCDel</a></span><span class=cB0>(g_sol_canvas);
+<a name="l790"></a>    g_sol_canvas = <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l21"></span><span class=cB3>NULL</a></span><span class=cB0>;
+<a name="l791"></a>  </span><span class=cB7>}</span><span class=cB0>
+<a name="l792"></a>  <a href="http://tinkeros.github.io/WbGit/Adam/TaskSettings.html#l110"></span><span class=cB5>SettingsPop</a></span><span class=cB0>;
+<a name="l793"></a>  <a href="http://tinkeros.github.io/WbGit/Adam/DolDoc/DocRecalcLib.html#l128"></span><span class=cB5>DocClear</a></span><span class=cB0>;
+<a name="l794"></a>}
+</span></div></pre></body>
+</html>
