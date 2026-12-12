@@ -756,79 +756,81 @@
 <a name="l718"></a>  </span><span class=cB6>&quot;\nPress any key to start...\n&quot;</span><span class=cB0>;
 <a name="l719"></a>  <a href="http://tinkeros.github.io/WbGit/Kernel/SerialDev/Message.html#l157"></span><span class=cB5>GetKey</a></span><span class=cB0>;
 <a name="l720"></a>  <a href="http://tinkeros.github.io/WbGit/Adam/DolDoc/DocRecalcLib.html#l128"></span><span class=cB5>DocClear</a></span><span class=cB0>;
-<a name="l721"></a>  <a href="http://tinkeros.github.io/WbGit/Kernel/KernelB.html#l292"></span><span class=cB5>Fs</a></span><span class=cB0>-&gt;draw_it = &amp;SolDrawIt;
-<a name="l722"></a>
-<a name="l723"></a>  </span><span class=cB1>try</span><span class=cB0>
-<a name="l724"></a>  </span><span class=cB7>{</span><span class=cB0>
-<a name="l725"></a>    </span><span class=cB1>while</span><span class=cB0> (<a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l22"></span><span class=cB3>TRUE</a></span><span class=cB0>)
-<a name="l726"></a>    {
-<a name="l727"></a>      msg = <a href="http://tinkeros.github.io/WbGit/Kernel/SerialDev/Message.html#l41"></span><span class=cB5>ScanMsg</a></span><span class=cB0>(&amp;arg1, &amp;arg2,
-<a name="l728"></a>              </span><span class=cB7>(</span><span class=cB0>1 &lt;&lt; <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l3674"></span><span class=cB3>MSG_KEY_DOWN</a></span><span class=cB7>)</span><span class=cB0> | </span><span class=cB7>(</span><span class=cB0>1 &lt;&lt; <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l3676"></span><span class=cB3>MSG_MS_MOVE</a></span><span class=cB7>)</span><span class=cB0> |
-<a name="l729"></a>              </span><span class=cB7>(</span><span class=cB0>1 &lt;&lt; <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l3677"></span><span class=cB3>MSG_MS_L_DOWN</a></span><span class=cB7>)</span><span class=cB0> | </span><span class=cB7>(</span><span class=cB0>1 &lt;&lt; <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l3678"></span><span class=cB3>MSG_MS_L_UP</a></span><span class=cB7>)</span><span class=cB0> |
-<a name="l730"></a>              </span><span class=cB7>(</span><span class=cB0>1 &lt;&lt; <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l3679"></span><span class=cB3>MSG_MS_L_D_DOWN</a></span><span class=cB7>)</span><span class=cB0> | </span><span class=cB7>(</span><span class=cB0>1 &lt;&lt; <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l3681"></span><span class=cB3>MSG_MS_R_DOWN</a></span><span class=cB7>)</span><span class=cB0>);
-<a name="l731"></a>
-<a name="l732"></a>      </span><span class=cB1>if</span><span class=cB0> (msg == <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l3674"></span><span class=cB3>MSG_KEY_DOWN</a></span><span class=cB0>)
-<a name="l733"></a>      </span><span class=cB7>{</span><span class=cB0>
-<a name="l734"></a>        </span><span class=cB1>if</span><span class=cB0> (arg1 == <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l3954"></span><span class=cB3>CH_ESC</a></span><span class=cB0> || arg1 == <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l3955"></span><span class=cB3>CH_SHIFT_ESC</a></span><span class=cB0>)
-<a name="l735"></a>          </span><span class=cB1>goto</span><span class=cB0> sol_done;
-<a name="l736"></a>        </span><span class=cB1>if</span><span class=cB0> (arg1 == </span><span class=cB6>'n'</span><span class=cB0> || arg1 == </span><span class=cB6>'N'</span><span class=cB0>)
-<a name="l737"></a>          SolNewGame;
-<a name="l738"></a>        </span><span class=cB1>if</span><span class=cB0> (</span><span class=cB7>(</span><span class=cB0>arg1 == </span><span class=cB6>'a'</span><span class=cB0> || arg1 == </span><span class=cB6>'A'</span><span class=cB7>)</span><span class=cB0> &amp;&amp; !g_sol_won &amp;&amp; SolCanAutoComplete</span><span class=cB7>()</span><span class=cB0>)
-<a name="l739"></a>          g_sol_autocomplete = <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l22"></span><span class=cB3>TRUE</a></span><span class=cB0>;
-<a name="l740"></a>      </span><span class=cB7>}</span><span class=cB0>
-<a name="l741"></a>      </span><span class=cB1>else</span><span class=cB0> </span><span class=cB1>if</span><span class=cB0> (msg == <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l3676"></span><span class=cB3>MSG_MS_MOVE</a></span><span class=cB0>)
-<a name="l742"></a>      </span><span class=cB7>{</span><span class=cB0>
-<a name="l743"></a>        g_sol_mx = arg1;
-<a name="l744"></a>        g_sol_my = arg2;
-<a name="l745"></a>      </span><span class=cB7>}</span><span class=cB0>
-<a name="l746"></a>      </span><span class=cB1>else</span><span class=cB0> </span><span class=cB1>if</span><span class=cB0> (msg == <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l3677"></span><span class=cB3>MSG_MS_L_DOWN</a></span><span class=cB0>)
-<a name="l747"></a>      </span><span class=cB7>{</span><span class=cB0>
-<a name="l748"></a>        g_sol_mx = arg1;
-<a name="l749"></a>        g_sol_my = arg2;
-<a name="l750"></a>        SolMouseDown(arg1, arg2);
-<a name="l751"></a>      </span><span class=cB7>}</span><span class=cB0>
-<a name="l752"></a>      </span><span class=cB1>else</span><span class=cB0> </span><span class=cB1>if</span><span class=cB0> (msg == <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l3678"></span><span class=cB3>MSG_MS_L_UP</a></span><span class=cB0>)
-<a name="l753"></a>      </span><span class=cB7>{</span><span class=cB0>
-<a name="l754"></a>        g_sol_mx = arg1;
-<a name="l755"></a>        g_sol_my = arg2;
-<a name="l756"></a>        SolEndDrag(arg1, arg2);
-<a name="l757"></a>      </span><span class=cB7>}</span><span class=cB0>
-<a name="l758"></a>      </span><span class=cB1>else</span><span class=cB0> </span><span class=cB1>if</span><span class=cB0> (msg == <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l3679"></span><span class=cB3>MSG_MS_L_D_DOWN</a></span><span class=cB0> &amp;&amp; !g_sol_won &amp;&amp; !g_sol_autocomplete)
-<a name="l759"></a>        SolAutoFoundAt(arg1, arg2);
-<a name="l760"></a>      </span><span class=cB1>else</span><span class=cB0> </span><span class=cB1>if</span><span class=cB0> (msg == <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l3681"></span><span class=cB3>MSG_MS_R_DOWN</a></span><span class=cB0> &amp;&amp; !g_sol_won &amp;&amp; !g_sol_autocomplete)
+<a name="l721"></a>
+<a name="l722"></a>  <a href="http://tinkeros.github.io/WbGit/Kernel/KernelB.html#l292"></span><span class=cB5>Fs</a></span><span class=cB0>-&gt;win_inhibit |= <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l1554"></span><span class=cB3>WIF_SELF_MS_L</a></span><span class=cB0> | <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l1556"></span><span class=cB3>WIF_SELF_MS_R</a></span><span class=cB0>;
+<a name="l723"></a>  <a href="http://tinkeros.github.io/WbGit/Kernel/KernelB.html#l292"></span><span class=cB5>Fs</a></span><span class=cB0>-&gt;draw_it = &amp;SolDrawIt;
+<a name="l724"></a>
+<a name="l725"></a>  </span><span class=cB1>try</span><span class=cB0>
+<a name="l726"></a>  </span><span class=cB7>{</span><span class=cB0>
+<a name="l727"></a>    </span><span class=cB1>while</span><span class=cB0> (<a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l22"></span><span class=cB3>TRUE</a></span><span class=cB0>)
+<a name="l728"></a>    {
+<a name="l729"></a>      msg = <a href="http://tinkeros.github.io/WbGit/Kernel/SerialDev/Message.html#l41"></span><span class=cB5>ScanMsg</a></span><span class=cB0>(&amp;arg1, &amp;arg2,
+<a name="l730"></a>              </span><span class=cB7>(</span><span class=cB0>1 &lt;&lt; <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l3674"></span><span class=cB3>MSG_KEY_DOWN</a></span><span class=cB7>)</span><span class=cB0> | </span><span class=cB7>(</span><span class=cB0>1 &lt;&lt; <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l3676"></span><span class=cB3>MSG_MS_MOVE</a></span><span class=cB7>)</span><span class=cB0> |
+<a name="l731"></a>              </span><span class=cB7>(</span><span class=cB0>1 &lt;&lt; <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l3677"></span><span class=cB3>MSG_MS_L_DOWN</a></span><span class=cB7>)</span><span class=cB0> | </span><span class=cB7>(</span><span class=cB0>1 &lt;&lt; <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l3678"></span><span class=cB3>MSG_MS_L_UP</a></span><span class=cB7>)</span><span class=cB0> |
+<a name="l732"></a>              </span><span class=cB7>(</span><span class=cB0>1 &lt;&lt; <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l3679"></span><span class=cB3>MSG_MS_L_D_DOWN</a></span><span class=cB7>)</span><span class=cB0> | </span><span class=cB7>(</span><span class=cB0>1 &lt;&lt; <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l3681"></span><span class=cB3>MSG_MS_R_DOWN</a></span><span class=cB7>)</span><span class=cB0>);
+<a name="l733"></a>
+<a name="l734"></a>      </span><span class=cB1>if</span><span class=cB0> (msg == <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l3674"></span><span class=cB3>MSG_KEY_DOWN</a></span><span class=cB0>)
+<a name="l735"></a>      </span><span class=cB7>{</span><span class=cB0>
+<a name="l736"></a>        </span><span class=cB1>if</span><span class=cB0> (arg1 == <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l3954"></span><span class=cB3>CH_ESC</a></span><span class=cB0> || arg1 == <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l3955"></span><span class=cB3>CH_SHIFT_ESC</a></span><span class=cB0>)
+<a name="l737"></a>          </span><span class=cB1>goto</span><span class=cB0> sol_done;
+<a name="l738"></a>        </span><span class=cB1>if</span><span class=cB0> (arg1 == </span><span class=cB6>'n'</span><span class=cB0> || arg1 == </span><span class=cB6>'N'</span><span class=cB0>)
+<a name="l739"></a>          SolNewGame;
+<a name="l740"></a>        </span><span class=cB1>if</span><span class=cB0> (</span><span class=cB7>(</span><span class=cB0>arg1 == </span><span class=cB6>'a'</span><span class=cB0> || arg1 == </span><span class=cB6>'A'</span><span class=cB7>)</span><span class=cB0> &amp;&amp; !g_sol_won &amp;&amp; SolCanAutoComplete</span><span class=cB7>()</span><span class=cB0>)
+<a name="l741"></a>          g_sol_autocomplete = <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l22"></span><span class=cB3>TRUE</a></span><span class=cB0>;
+<a name="l742"></a>      </span><span class=cB7>}</span><span class=cB0>
+<a name="l743"></a>      </span><span class=cB1>else</span><span class=cB0> </span><span class=cB1>if</span><span class=cB0> (msg == <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l3676"></span><span class=cB3>MSG_MS_MOVE</a></span><span class=cB0>)
+<a name="l744"></a>      </span><span class=cB7>{</span><span class=cB0>
+<a name="l745"></a>        g_sol_mx = arg1;
+<a name="l746"></a>        g_sol_my = arg2;
+<a name="l747"></a>      </span><span class=cB7>}</span><span class=cB0>
+<a name="l748"></a>      </span><span class=cB1>else</span><span class=cB0> </span><span class=cB1>if</span><span class=cB0> (msg == <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l3677"></span><span class=cB3>MSG_MS_L_DOWN</a></span><span class=cB0>)
+<a name="l749"></a>      </span><span class=cB7>{</span><span class=cB0>
+<a name="l750"></a>        g_sol_mx = arg1;
+<a name="l751"></a>        g_sol_my = arg2;
+<a name="l752"></a>        SolMouseDown(arg1, arg2);
+<a name="l753"></a>      </span><span class=cB7>}</span><span class=cB0>
+<a name="l754"></a>      </span><span class=cB1>else</span><span class=cB0> </span><span class=cB1>if</span><span class=cB0> (msg == <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l3678"></span><span class=cB3>MSG_MS_L_UP</a></span><span class=cB0>)
+<a name="l755"></a>      </span><span class=cB7>{</span><span class=cB0>
+<a name="l756"></a>        g_sol_mx = arg1;
+<a name="l757"></a>        g_sol_my = arg2;
+<a name="l758"></a>        SolEndDrag(arg1, arg2);
+<a name="l759"></a>      </span><span class=cB7>}</span><span class=cB0>
+<a name="l760"></a>      </span><span class=cB1>else</span><span class=cB0> </span><span class=cB1>if</span><span class=cB0> (msg == <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l3679"></span><span class=cB3>MSG_MS_L_D_DOWN</a></span><span class=cB0> &amp;&amp; !g_sol_won &amp;&amp; !g_sol_autocomplete)
 <a name="l761"></a>        SolAutoFoundAt(arg1, arg2);
-<a name="l762"></a>
-<a name="l763"></a>      </span><span class=cB1>if</span><span class=cB0> (g_sol_won)
-<a name="l764"></a>      </span><span class=cB7>{</span><span class=cB0>
-<a name="l765"></a>        </span><span class=cB1>if</span><span class=cB0> (g_sol_anim) SolWinStep;
-<a name="l766"></a>        <a href="http://tinkeros.github.io/WbGit/Kernel/KMisc.html#l159"></span><span class=cB5>Sleep</a></span><span class=cB0>(12);
-<a name="l767"></a>      </span><span class=cB7>}</span><span class=cB0>
-<a name="l768"></a>      </span><span class=cB1>else</span><span class=cB0> </span><span class=cB1>if</span><span class=cB0> (g_sol_autocomplete)
-<a name="l769"></a>      </span><span class=cB7>{</span><span class=cB0>
-<a name="l770"></a>        </span><span class=cB1>if</span><span class=cB0> (!SolAutoCompleteStep)
-<a name="l771"></a>          g_sol_autocomplete = <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l23"></span><span class=cB3>FALSE</a></span><span class=cB0>;
-<a name="l772"></a>        </span><span class=cB1>if</span><span class=cB0> (SolCheckWin</span><span class=cB7>()</span><span class=cB0>)
-<a name="l773"></a>          SolStartWin;
-<a name="l774"></a>        <a href="http://tinkeros.github.io/WbGit/Kernel/KMisc.html#l159"></span><span class=cB5>Sleep</a></span><span class=cB0>(40);
-<a name="l775"></a>      </span><span class=cB7>}</span><span class=cB0>
-<a name="l776"></a>      </span><span class=cB1>else</span><span class=cB0>
-<a name="l777"></a>        <a href="http://tinkeros.github.io/WbGit/Kernel/KMisc.html#l159"></span><span class=cB5>Sleep</a></span><span class=cB0>(16);
-<a name="l778"></a>    }
-<a name="l779"></a>sol_done:
-<a name="l780"></a>    ;
-<a name="l781"></a>  </span><span class=cB7>}</span><span class=cB0>
-<a name="l782"></a>  </span><span class=cB1>catch</span><span class=cB0>
-<a name="l783"></a>    <a href="http://tinkeros.github.io/WbGit/Kernel/KExcept.html#l45"></span><span class=cB5>PutExcept</a></span><span class=cB0>;
-<a name="l784"></a>
-<a name="l785"></a>  <a href="http://tinkeros.github.io/WbGit/Kernel/KernelB.html#l292"></span><span class=cB5>Fs</a></span><span class=cB0>-&gt;draw_it = <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l21"></span><span class=cB3>NULL</a></span><span class=cB0>;
-<a name="l786"></a>  <a href="http://tinkeros.github.io/WbGit/Adam/WinMgr.html#l36"></span><span class=cB5>Refresh</a></span><span class=cB0>;
-<a name="l787"></a>  </span><span class=cB1>if</span><span class=cB0> (g_sol_canvas)
-<a name="l788"></a>  </span><span class=cB7>{</span><span class=cB0>
-<a name="l789"></a>    <a href="http://tinkeros.github.io/WbGit/Adam/Gr/GrDC.html#l223"></span><span class=cB5>DCDel</a></span><span class=cB0>(g_sol_canvas);
-<a name="l790"></a>    g_sol_canvas = <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l21"></span><span class=cB3>NULL</a></span><span class=cB0>;
-<a name="l791"></a>  </span><span class=cB7>}</span><span class=cB0>
-<a name="l792"></a>  <a href="http://tinkeros.github.io/WbGit/Adam/TaskSettings.html#l110"></span><span class=cB5>SettingsPop</a></span><span class=cB0>;
-<a name="l793"></a>  <a href="http://tinkeros.github.io/WbGit/Adam/DolDoc/DocRecalcLib.html#l128"></span><span class=cB5>DocClear</a></span><span class=cB0>;
-<a name="l794"></a>}
+<a name="l762"></a>      </span><span class=cB1>else</span><span class=cB0> </span><span class=cB1>if</span><span class=cB0> (msg == <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l3681"></span><span class=cB3>MSG_MS_R_DOWN</a></span><span class=cB0> &amp;&amp; !g_sol_won &amp;&amp; !g_sol_autocomplete)
+<a name="l763"></a>        SolAutoFoundAt(arg1, arg2);
+<a name="l764"></a>
+<a name="l765"></a>      </span><span class=cB1>if</span><span class=cB0> (g_sol_won)
+<a name="l766"></a>      </span><span class=cB7>{</span><span class=cB0>
+<a name="l767"></a>        </span><span class=cB1>if</span><span class=cB0> (g_sol_anim) SolWinStep;
+<a name="l768"></a>        <a href="http://tinkeros.github.io/WbGit/Kernel/KMisc.html#l159"></span><span class=cB5>Sleep</a></span><span class=cB0>(12);
+<a name="l769"></a>      </span><span class=cB7>}</span><span class=cB0>
+<a name="l770"></a>      </span><span class=cB1>else</span><span class=cB0> </span><span class=cB1>if</span><span class=cB0> (g_sol_autocomplete)
+<a name="l771"></a>      </span><span class=cB7>{</span><span class=cB0>
+<a name="l772"></a>        </span><span class=cB1>if</span><span class=cB0> (!SolAutoCompleteStep)
+<a name="l773"></a>          g_sol_autocomplete = <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l23"></span><span class=cB3>FALSE</a></span><span class=cB0>;
+<a name="l774"></a>        </span><span class=cB1>if</span><span class=cB0> (SolCheckWin</span><span class=cB7>()</span><span class=cB0>)
+<a name="l775"></a>          SolStartWin;
+<a name="l776"></a>        <a href="http://tinkeros.github.io/WbGit/Kernel/KMisc.html#l159"></span><span class=cB5>Sleep</a></span><span class=cB0>(40);
+<a name="l777"></a>      </span><span class=cB7>}</span><span class=cB0>
+<a name="l778"></a>      </span><span class=cB1>else</span><span class=cB0>
+<a name="l779"></a>        <a href="http://tinkeros.github.io/WbGit/Kernel/KMisc.html#l159"></span><span class=cB5>Sleep</a></span><span class=cB0>(16);
+<a name="l780"></a>    }
+<a name="l781"></a>sol_done:
+<a name="l782"></a>    ;
+<a name="l783"></a>  </span><span class=cB7>}</span><span class=cB0>
+<a name="l784"></a>  </span><span class=cB1>catch</span><span class=cB0>
+<a name="l785"></a>    <a href="http://tinkeros.github.io/WbGit/Kernel/KExcept.html#l45"></span><span class=cB5>PutExcept</a></span><span class=cB0>;
+<a name="l786"></a>
+<a name="l787"></a>  <a href="http://tinkeros.github.io/WbGit/Kernel/KernelB.html#l292"></span><span class=cB5>Fs</a></span><span class=cB0>-&gt;draw_it = <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l21"></span><span class=cB3>NULL</a></span><span class=cB0>;
+<a name="l788"></a>  <a href="http://tinkeros.github.io/WbGit/Adam/WinMgr.html#l36"></span><span class=cB5>Refresh</a></span><span class=cB0>;
+<a name="l789"></a>  </span><span class=cB1>if</span><span class=cB0> (g_sol_canvas)
+<a name="l790"></a>  </span><span class=cB7>{</span><span class=cB0>
+<a name="l791"></a>    <a href="http://tinkeros.github.io/WbGit/Adam/Gr/GrDC.html#l223"></span><span class=cB5>DCDel</a></span><span class=cB0>(g_sol_canvas);
+<a name="l792"></a>    g_sol_canvas = <a href="http://tinkeros.github.io/WbGit/Kernel/KernelA.html#l21"></span><span class=cB3>NULL</a></span><span class=cB0>;
+<a name="l793"></a>  </span><span class=cB7>}</span><span class=cB0>
+<a name="l794"></a>  <a href="http://tinkeros.github.io/WbGit/Adam/TaskSettings.html#l110"></span><span class=cB5>SettingsPop</a></span><span class=cB0>;
+<a name="l795"></a>  <a href="http://tinkeros.github.io/WbGit/Adam/DolDoc/DocRecalcLib.html#l128"></span><span class=cB5>DocClear</a></span><span class=cB0>;
+<a name="l796"></a>}
 </span></div></pre></body>
 </html>
